@@ -302,13 +302,9 @@ public class TagDataStandardFunctions
         var month = Convert.ToInt32(binaryInput.Read(4), 2);
         var day = Convert.ToInt32(binaryInput.Read(5), 2);
 
-        if(month < 1 || month > 12)
+        if(day > DateTime.DaysInMonth(year, month))
         {
-            throw new Exception("Invalid month");
-        }
-        if(day < 1 || day > 31) // TODO: make a better validation of the month
-        {
-            throw new Exception("Invalid day");
+            throw new Exception("Invalid date");
         }
 
         return $"{year:D2}{month:D2}{day:D2}";

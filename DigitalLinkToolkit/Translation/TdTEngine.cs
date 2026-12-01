@@ -95,11 +95,11 @@ public sealed class TdTEngine(List<Scheme> schemes, List<Table> tables)
 
     private static string PostProcessOutput(string result, Level level, Dictionary<string, string> parameters)
     {
-        // TODO: append AIDC data to the end of the URL
         if (level.Type is LevelType.Gs1_Digital_Link && level.DigitalLinkToolkitKeyQualifiers.Any())
         {
             var parts = ParseUrl(result, out var pathStart);
             var path = parts[0] + "/" + parts[1];
+            var query = string.Empty;
 
             foreach(var qualifier in level.DigitalLinkToolkitKeyQualifiers)
             {
@@ -108,8 +108,12 @@ public sealed class TdTEngine(List<Scheme> schemes, List<Table> tables)
                     path += "/" + qualifier + "/" + parts[index+1];
                 }
             }
-            
-            return string.Concat(result[..pathStart], '/', path);
+            foreach (var aidc in parameters.Where(kv => kv.Key.StartsWith("aidc+")))
+            {
+                query += (query.Length == 0 ? "?" : "&") + aidc.Key[5..] + "=" + aidc.Value;
+            }
+
+            return string.Concat(result[..pathStart], '/', path, query);
         }
 
         return result;
@@ -228,7 +232,7 @@ public sealed class TdTEngine(List<Scheme> schemes, List<Table> tables)
         }
     }
 
-    private static string PreProcessInput(string input, Level level, Option inputOption)
+    private static bool TryPreProcessInput(string input, Level level, Option inputOption, out string result)
     {
         if (level.Type == LevelType.Gs1_Digital_Link && level.DigitalLinkToolkitKeyQualifiers.Any())
         {
@@ -246,9 +250,11 @@ public sealed class TdTEngine(List<Scheme> schemes, List<Table> tables)
             var queryElements = Enumerable.Range(1, (parts.Length-1) / 2).Where(i => !level.DigitalLinkToolkitKeyQualifiers.Contains(parts[i * 2])).Select(i => $"{parts[i * 2]}={parts[i * 2 + 1]}");
             var url = string.Concat(input[..pathStart], '/', path);
 
-            return queryElements.Any() 
+            result = queryElements.Any() 
                 ? string.Concat(url, '?', string.Join('&', queryElements)) 
                 : url;
+
+            return !string.IsNullOrEmpty(result);
         }
         else if (level.Type == LevelType.Gs1_AI_Json && inputOption.AISequence.Any())
         {
@@ -384,9 +390,7 @@ public sealed class TdTEngine(List<Scheme> schemes, List<Table> tables)
             {
                 foreach (var option in level.Options)
                 {
-                    var preProcessedInput = PreProcessInput(input, level, option);
-
-                    if ((optionKey is null || option.OptionKey == optionKey) && Regex.IsMatch(preProcessedInput, option.Pattern))
+                    if (MatchesOptionKey(option, optionKey) && TryPreProcessInput(input, level, option, out var preProcessedInput) && Regex.IsMatch(preProcessedInput, option.Pattern))
                     {
                         return (candidate.Scheme, level, option, preProcessedInput);
                     }
@@ -395,6 +399,11 @@ public sealed class TdTEngine(List<Scheme> schemes, List<Table> tables)
         }
 
         throw new Exception("No matching option found");
+    }
+
+    private static bool MatchesOptionKey(Option option, string? optionKey)
+    {
+        return optionKey is null || option.OptionKey == optionKey;
     }
 
     private static string[] ParseUrl(string url, out int pathStart)
