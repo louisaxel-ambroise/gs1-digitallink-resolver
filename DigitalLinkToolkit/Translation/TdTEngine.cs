@@ -101,21 +101,25 @@ public sealed class TdTEngine(List<Scheme> schemes, List<Table> tables)
             var path = parts[0] + "/" + parts[1];
             var query = string.Empty;
 
-            foreach(var qualifier in level.DigitalLinkToolkitKeyQualifiers)
+            foreach (var qualifier in level.DigitalLinkToolkitKeyQualifiers)
             {
-                if(parts.IndexOf(qualifier) is var index && index > 0 && index < parts.Length - 1)
+                if (parts.IndexOf(qualifier) is var index && index > 0 && index < parts.Length - 1)
                 {
-                    path += "/" + qualifier + "/" + parts[index+1];
+                    path += "/" + qualifier + "/" + parts[index + 1];
+                }
+                else if(parameters.TryGetValue("aidc+"+qualifier, out var value))
+                {
+                    path += "/" + qualifier + "/" + value;
                 }
             }
-            foreach (var aidc in parameters.Where(kv => kv.Key.StartsWith("aidc+")))
+            foreach (var aidc in parameters.Where(kv => kv.Key.StartsWith("aidc+") && !level.DigitalLinkToolkitKeyQualifiers.Contains(kv.Key[5..])))
             {
                 query += (query.Length == 0 ? "?" : "&") + aidc.Key[5..] + "=" + aidc.Value;
             }
 
             return string.Concat(result[..pathStart], '/', path, query);
         }
-
+        
         return result;
     }
 
@@ -237,17 +241,23 @@ public sealed class TdTEngine(List<Scheme> schemes, List<Table> tables)
         if (level.Type == LevelType.Gs1_Digital_Link && level.DigitalLinkToolkitKeyQualifiers.Any())
         {
             var parts = ParseUrl(input, out var pathStart);
-            var path = parts[0] + "/" + parts[1];
+            var path = string.Empty;
 
-            foreach (var qualifier in level.DigitalLinkToolkitKeyQualifiers)
+            foreach (var qualifier in inputOption.AISequence)
             {
-                if (parts.IndexOf(qualifier) is var index && index > 0 && index < parts.Length - 1)
+                if (parts.IndexOf(qualifier) is var index && index >= 0 && index < parts.Length - 1)
                 {
                     path += "/" + qualifier + "/" + parts[index + 1];
                 }
+                else
+                {
+                    result = string.Empty;
+
+                    return false;
+                }
             }
 
-            var queryElements = Enumerable.Range(1, (parts.Length-1) / 2).Where(i => !level.DigitalLinkToolkitKeyQualifiers.Contains(parts[i * 2])).Select(i => $"{parts[i * 2]}={parts[i * 2 + 1]}");
+            var queryElements = Enumerable.Range(1, (parts.Length-1) / 2).Where(i => !inputOption.AISequence.Contains(parts[i * 2])).Select(i => $"{parts[i * 2]}={parts[i * 2 + 1]}");
             var url = string.Concat(input[..pathStart], '/', path);
 
             result = queryElements.Any() 
@@ -263,14 +273,25 @@ public sealed class TdTEngine(List<Scheme> schemes, List<Table> tables)
 
             foreach(var key in inputOption.AISequence)
             {
-                resultJson[key] = json[key];
+                if(!json.TryGetValue(key, out var value))
+                {
+                    result = string.Empty;
+
+                    return false;
+                }
+
+                resultJson[key] = value;
             }
 
-            return JsonSerializer.Serialize(resultJson);
+            result = JsonSerializer.Serialize(resultJson);
+
+            return true;
         }
         else
         {
-            return input;
+            result = input;
+
+            return true;
         }
     }
 
@@ -284,7 +305,7 @@ public sealed class TdTEngine(List<Scheme> schemes, List<Table> tables)
 
             if(value >> 4 <= 9 && (value & 0x0F) <= 9)
             {
-                var code = value.ToString("X2");
+                var code = string.Concat((value >> 4).ToString("X1"), (value & 0x0F).ToString("X1"));
                 
                 if(!TryGetCodeLength(code, out var length))
                 {
@@ -408,18 +429,18 @@ public sealed class TdTEngine(List<Scheme> schemes, List<Table> tables)
 
     private static string[] ParseUrl(string url, out int pathStart)
     {
-        pathStart = url.IndexOf('/', 8); // 8 = LEN(https://)
+        pathStart = url.IndexOf('/', 8) - 1; // 8 = LEN(https://)
         var queryStart = url.IndexOf('?', pathStart);
         var parts = default(IEnumerable<string>);
 
         if(queryStart > 0)
         {
-            parts = url[pathStart..queryStart].Split('/', StringSplitOptions.RemoveEmptyEntries)
+            parts = url[(pathStart+1)..queryStart].Split('/', StringSplitOptions.RemoveEmptyEntries)
                 .Union(url[(queryStart+1)..].Split('&').SelectMany(s => s.Split('=')));
         }
         else
         {
-            parts = url[pathStart..].Split('/', StringSplitOptions.RemoveEmptyEntries);
+            parts = url[(pathStart + 1)..].Split('/', StringSplitOptions.RemoveEmptyEntries);
         }
 
         return [.. parts];

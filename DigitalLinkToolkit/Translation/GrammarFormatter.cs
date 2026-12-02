@@ -1,4 +1,5 @@
-﻿using DigitalLinkToolkit.Translation.Functions;
+﻿using DigitalLinkToolkit.Conversion;
+using DigitalLinkToolkit.Translation.Functions;
 using DigitalLinkToolkit.Translation.Model.EPCs;
 using DigitalLinkToolkit.Translation.Model.Tables;
 using System.Numerics;
@@ -65,6 +66,17 @@ internal sealed class GrammarFormatter(List<Table> tables)
             foreach (var encodedAI in option.EncodedAIs)
             {
                 builder.Append(Format(encodedAI, parameters));
+            }
+
+            foreach(var aidc in parameters.Where(kv => kv.Key.StartsWith("aidc+")))
+            {
+                var row = tables.Single(t => t.TableId == "F").Rows.SingleOrDefault(r => r.GetString("a") == aidc.Key[5..]);
+
+                if (row is not null)
+                {
+                    builder.Append(string.Concat(row.GetString("a").Select(c => Convert.ToString(c-'0', 2).PadLeft(4, '0'))));
+                    builder.Append(TagDataStandardFunctions.Format(row, aidc.Value));
+                }
             }
         }
         else if (!parameters.TryGetValue(key, out var value))
