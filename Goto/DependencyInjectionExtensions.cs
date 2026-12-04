@@ -1,6 +1,8 @@
 using DigitalLinkToolkit.Conversion;
 using DigitalLinkToolkit.Conversion.Validation;
 using DigitalLinkToolkit.Translation;
+using DigitalLinkToolkit.Translation.Model.EPCs;
+using Goto.Cli;
 using Goto.Infrastructure.Authentication;
 using Goto.Infrastructure.Results.Converters;
 using Goto.Infrastructure.Routing.Binding;
@@ -14,9 +16,8 @@ using Microsoft.AspNetCore.Mvc.Razor;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Sqids;
-using System.Threading.Channels;
 using System.Text.Json.Serialization;
-using Goto.Cli;
+using System.Threading.Channels;
 
 namespace Goto;
 
@@ -31,6 +32,10 @@ public static class DependencyInjectionExtensions
 
         CompanyPrefix.Initialize("wwwroot/gcpprefixformatlist.xml");
         ApplicationIdentifiers.Initialize("wwwroot/ApplicationIdentifiers.json", new() { PropertyNameCaseInsensitive = true });
+
+        var engine = tdtEngineBuilder.BuildEngine();
+
+        var r = engine.Translate("https://id.goto.it.com/01/05414195535264/22/99999/10/123456/21/456456", "gcplength=10;dataToggle=1;filter=1;uriStem=https://test.com", LevelType.Gs1_Digital_Link);
 
         builder.Services.AddSingleton(tdtEngineBuilder.BuildEngine());
         builder.Services.AddSingleton(ApplicationIdentifiers.Shared);

@@ -12,7 +12,7 @@ public static class DigitalLinkConverterTests
         CompanyPrefix.Initialize("Resources/gcpprefixformatlist.xml");
         ApplicationIdentifiers.Initialize("Resources/ApplicationIdentifiers.json", new () { PropertyNameCaseInsensitive = true });
         
-        return new DigitalLinkConverter(ApplicationIdentifiers.Shared, new([], []));
+        return new DigitalLinkConverter(ApplicationIdentifiers.Shared, new([], default, default));
     }
 
     #region Parse
