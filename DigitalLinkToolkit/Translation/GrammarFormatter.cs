@@ -1,16 +1,17 @@
 ﻿using DigitalLinkToolkit.Conversion;
 using DigitalLinkToolkit.Translation.Functions;
 using DigitalLinkToolkit.Translation.Model.EPCs;
-using DigitalLinkToolkit.Translation.Model.Tables;
 using System.Numerics;
 using System.Text;
 
 namespace DigitalLinkToolkit.Translation;
 
-internal sealed class GrammarFormatter(List<Table> tables)
+internal sealed class GrammarFormatter(TableF tableF)
 {
-    internal string Format(Option option, Dictionary<string, string> parameters)
+    internal string Format(CompiledOption option, Dictionary<string, string> parameters)
     {
+        var qualifiers = GetQualifiers(option.Level);
+
         if (string.IsNullOrEmpty(option.Grammar))
             return string.Empty;
 
@@ -30,7 +31,22 @@ internal sealed class GrammarFormatter(List<Table> tables)
 
                 var literalLength = close - (index + 1);
                 if (literalLength > 0)
-                    builder.Append(option.Grammar, index + 1, literalLength);
+                {
+                    var literal = option.Grammar.Substring(index + 1, literalLength);
+
+                    if (option.Level.DigitalLinkToolkitKeyQualifiers.Contains(literal.Trim('/')))
+                    {
+                        while (qualifiers.Count > 0 && qualifiers.TryDequeue(out var qualifier) && qualifier != literal.Trim('/'))
+                        {
+                            if (parameters.TryGetValue("aidc+" + qualifier, out var value))
+                            {
+                                builder.Append('/').Append(qualifier).Append('/').Append(value);
+                            }
+                        }
+                    }
+
+                    builder.Append(literal);
+                }
 
                 index = close + 1;
             }
@@ -57,11 +73,21 @@ internal sealed class GrammarFormatter(List<Table> tables)
         return builder.ToString();
     }
 
-    private void FormatValue(StringBuilder builder, Option option, Dictionary<string, string> parameters, string key)
+    private static Queue<string> GetQualifiers(CompiledLevel level)
+    {
+        if(level.Type == LevelType.Gs1_Digital_Link)
+        {
+            return new(level.DigitalLinkToolkitKeyQualifiers);
+        }
+
+        return new();
+    }
+
+    private void FormatValue(StringBuilder builder, CompiledOption option, Dictionary<string, string> parameters, string key)
     {
         var field = option.Fields.SingleOrDefault(f => f.Name == key);
 
-        if (key == "encodedAI" && option.EncodedAIs.Any())
+        if (key == "encodedAI" && option.EncodedAIs.Count > 0)
         {
             foreach (var encodedAI in option.EncodedAIs)
             {
@@ -70,11 +96,11 @@ internal sealed class GrammarFormatter(List<Table> tables)
 
             foreach(var aidc in parameters.Where(kv => kv.Key.StartsWith("aidc+")))
             {
-                var row = tables.Single(t => t.TableId == "F").Rows.SingleOrDefault(r => r.GetString("a") == aidc.Key[5..]);
+                var row = tableF.Find(aidc.Key[5..]);
 
                 if (row is not null)
                 {
-                    builder.Append(string.Concat(row.GetString("a").Select(c => Convert.ToString(c-'0', 2).PadLeft(4, '0'))));
+                    builder.Append(string.Concat(aidc.Key[5..].Select(c => Convert.ToString(c-'0', 2).PadLeft(4, '0'))));
                     builder.Append(TagDataStandardFunctions.Format(row, aidc.Value));
                 }
             }
@@ -92,19 +118,19 @@ internal sealed class GrammarFormatter(List<Table> tables)
         }
     }
 
-    private string Format(EncodedAI encodedAI, Dictionary<string, string> parameters)
+    private string Format(CompiledEncodedAI encodedAI, Dictionary<string, string> parameters)
     {
         if (!parameters.TryGetValue(encodedAI.Name, out var value))
         {
             throw new Exception($"No parameter with name {encodedAI.Name} was found");
         }
 
-        var row = tables.Single(t => t.TableId == "F").Rows.Single(r => r.GetString("a") == encodedAI.AI);
+        var row = tableF.Find(encodedAI.AI);
 
         return TagDataStandardFunctions.Format(row, value);
     }
 
-    private static string? Format(Field field, string value)
+    private static string? Format(CompiledField field, string value)
     {
         if(field.Encoding is not null)
         {
