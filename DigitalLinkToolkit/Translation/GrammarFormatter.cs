@@ -1,37 +1,54 @@
 ﻿using DigitalLinkToolkit.Translation.Functions;
 using DigitalLinkToolkit.Translation.Model.EPCs;
-using DigitalLinkToolkit.Translation.Model.Tables;
 using System.Numerics;
 using System.Text;
 
 namespace DigitalLinkToolkit.Translation;
 
-internal sealed class GrammarFormatter(List<Table> tables)
+internal sealed class GrammarFormatter(TableF tableF)
 {
     internal string Format(Option option, Dictionary<string, string> parameters)
     {
+        var qualifiers = GetQualifiers(option.Level);
+
         if (string.IsNullOrEmpty(option.Grammar))
             return string.Empty;
 
-        var builder = new StringBuilder(option.Grammar.Length);
-        var length = option.Grammar.Length;
+        var grammar = option.Grammar.AsSpan();
+        var builder = new StringBuilder(grammar.Length);
+        var length = grammar.Length;
         var index = 0;
 
         while (index < length)
         {
-            var c = option.Grammar[index];
+            var c = grammar[index];
 
             if (c == '\'')
             {
-                var close = option.Grammar.IndexOf('\'', index + 1);
+                var close = grammar[(index+1)..].IndexOf('\'');
+
                 if (close < 0)
                     throw new FormatException("Unterminated quoted literal in grammar.");
 
-                var literalLength = close - (index + 1);
-                if (literalLength > 0)
-                    builder.Append(option.Grammar, index + 1, literalLength);
+                if (close > 0)
+                {
+                    var literal = grammar.Slice(index + 1, close);
 
-                index = close + 1;
+                    if (qualifiers.Count > 0 && option.Level.DigitalLinkToolkitKeyQualifiers.Contains(literal.Trim('/').ToString()))
+                    {
+                        while (qualifiers.Count > 0 && qualifiers.TryDequeue(out var qualifier) && qualifier != literal.Trim('/').ToString())
+                        {
+                            if (parameters.TryGetValue("aidc+" + qualifier, out var value))
+                            {
+                                builder.Append('/').Append(qualifier).Append('/').Append(value);
+                            }
+                        }
+                    }
+
+                    builder.Append(literal);
+                }
+
+                index += close + 2;
             }
             else if (char.IsWhiteSpace(c))
             {
@@ -39,32 +56,52 @@ internal sealed class GrammarFormatter(List<Table> tables)
             }
             else
             {
-                var nextSpace = option.Grammar.IndexOf(' ', index);
+                var nextSpace = grammar[index..].IndexOf(' ');
                 if (nextSpace == -1)
                 {
-                    nextSpace = length;
+                    nextSpace = grammar[index..].Length;
                 }
 
-                var keyLength = nextSpace - index;
-                var key = option.Grammar.Substring(index, keyLength);
+                var key = grammar.Slice(index, nextSpace).ToString();
 
                 FormatValue(builder, option, parameters, key);
-                index = nextSpace;
+                index += nextSpace;
             }
         }
 
         return builder.ToString();
     }
 
+    private static Queue<string> GetQualifiers(Level level)
+    {
+        if(level.Type == LevelType.Gs1_Digital_Link)
+        {
+            return new(level.DigitalLinkToolkitKeyQualifiers);
+        }
+
+        return new();
+    }
+
     private void FormatValue(StringBuilder builder, Option option, Dictionary<string, string> parameters, string key)
     {
         var field = option.Fields.SingleOrDefault(f => f.Name == key);
 
-        if (key == "encodedAI" && option.EncodedAIs.Any())
+        if (key == "encodedAI" && option.EncodedAIs.Count > 0)
         {
             foreach (var encodedAI in option.EncodedAIs)
             {
                 builder.Append(Format(encodedAI, parameters));
+            }
+
+            foreach(var aidc in parameters.Where(kv => kv.Key.StartsWith("aidc+")))
+            {
+                var row = tableF.Find(aidc.Key[5..]);
+
+                if (row is not null)
+                {
+                    builder.Append(string.Concat(aidc.Key[5..].Select(c => Convert.ToString(c-'0', 2).PadLeft(4, '0'))));
+                    builder.Append(TagDataStandardFunctions.Format(row, aidc.Value));
+                }
             }
         }
         else if (!parameters.TryGetValue(key, out var value))
@@ -87,7 +124,7 @@ internal sealed class GrammarFormatter(List<Table> tables)
             throw new Exception($"No parameter with name {encodedAI.Name} was found");
         }
 
-        var row = tables.Single(t => t.TableId == "F").Rows.Single(r => r.GetString("a") == encodedAI.AI);
+        var row = tableF.Find(encodedAI.AI);
 
         return TagDataStandardFunctions.Format(row, value);
     }

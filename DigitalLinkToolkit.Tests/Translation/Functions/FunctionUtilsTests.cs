@@ -1,4 +1,5 @@
-﻿using DigitalLinkToolkit.Compression.Functions;
+﻿using DigitalLinkToolkit.Translation.Functions;
+using DigitalLinkToolkit.Translation.Model.EPCs;
 
 namespace DigitalLinkToolkit.Tests.Translation.Functions;
 
@@ -10,35 +11,38 @@ public static class FunctionUtilsTests
     public class SUBSTR
     {
         [TestMethod]
-        [DataRow("ThisIsMyValue", "SUBSTR(value,0,4)", "This")]
-        [DataRow("ThisIsMyValue", "SUBSTR(value,4,2)", "Is")]
-        [DataRow("ThisIsMyValue", "SUBSTR(value,6)", "MyValue")]
-        public void ShouldWork(string value, string functionDefinition, string expected)
+        [DataRow("ThisIsMyValue", "SUBSTR", new[] { "value", "0", "4" }, "This")]
+        [DataRow("ThisIsMyValue", "SUBSTR", new[] { "value", "4", "2" }, "Is")]
+        [DataRow("ThisIsMyValue", "SUBSTR", new[] { "value", "6" }, "MyValue")]
+        public void ShouldWork(string value, string name, string[] arguments, string expected)
         {
+            var function = new Function { Name = name, Arguments = arguments };
             var parameters = new Dictionary<string, string> { { "value", value } };
-            var result = FunctionUtils.Execute(functionDefinition, parameters);
+            var result = FunctionUtils.Execute(function, parameters);
 
             Assert.AreEqual(expected, result);
         }
 
         [TestMethod]
-        [DataRow("ThisIsMyValue", "SUBSTR(value)")]
-        [DataRow("ThisIsMyValue", "SUBSTR(value,0,4,5)")]
-        public void ShouldThrowWhenInvalidArgumentLength(string value, string functionDefinition)
+        [DataRow("ThisIsMyValue", "SUBSTR", new string[0])]
+        [DataRow("ThisIsMyValue", "SUBSTR", new[] { "value", "0", "4", "5" })]
+        public void ShouldThrowWhenInvalidArgumentLength(string value, string name, string[] arguments)
         {
+            var function = new Function { Name = name, Arguments = arguments };
             var parameters = new Dictionary<string, string> { { "value", value } };
-            var act = () => FunctionUtils.Execute(functionDefinition, parameters);
+            string act() => FunctionUtils.Execute(function, parameters);
 
-            Assert.Throws<Exception>(act);
+            Assert.Throws<Exception>((Func<string>)act);
         }
 
         [TestMethod]
         public void ShouldThrowWhenParameterDoesNotExist()
         {
             var parameters = new Dictionary<string, string> { { "value", "test" } };
-            var act = () => FunctionUtils.Execute("SUBSTR(unknownValue,0,4)", parameters);
+            var function = new Function { Name = "SUBSTR", Arguments = ["unknownValue", "0", "4"] };
+            string act() => FunctionUtils.Execute(function, parameters);
 
-            Assert.Throws<Exception>(act);
+            Assert.Throws<Exception>((Func<string>)act);
         }
     }
 
@@ -52,8 +56,9 @@ public static class FunctionUtilsTests
         [TestMethod]
         public void ShouldWork()
         {
+            var function = new Function { Name = "CONCAT", Arguments = ["value1", "value2"] };
             var parameters = new Dictionary<string, string> { { "value1", "value1" }, { "value2", "value2" } };
-            var result = FunctionUtils.Execute("CONCAT(value1,value2)", parameters);
+            var result = FunctionUtils.Execute(function, parameters);
 
             Assert.AreEqual("value1value2", result);
         }
@@ -61,10 +66,11 @@ public static class FunctionUtilsTests
         [TestMethod]
         public void ShouldThrowWhenParameterDoesNotExist()
         {
+            var function = new Function { Name = "CONCAT", Arguments = ["value1", "value3"] };
             var parameters = new Dictionary<string, string> { { "value1", "value1" }, { "value2", "value2" } };
-            var act = () => FunctionUtils.Execute("CONCAT(value1,value3)", parameters);
+            string act() => FunctionUtils.Execute(function, parameters);
 
-            Assert.Throws<Exception>(act);
+            Assert.Throws<Exception>((Func<string>)act);
         }
     }
 
@@ -81,8 +87,9 @@ public static class FunctionUtilsTests
         [DataRow("")]
         public void ShouldWork(string value)
         {
+            var function = new Function { Name = "LENGTH", Arguments = ["value"] };
             var parameters = new Dictionary<string, string> { { "value", value } };
-            var result = FunctionUtils.Execute("LENGTH(value)", parameters);
+            var result = FunctionUtils.Execute(function, parameters);
 
             Assert.AreEqual(value.Length.ToString(), result);
         }
@@ -90,10 +97,11 @@ public static class FunctionUtilsTests
         [TestMethod]
         public void ShouldThrowWhenParameterDoesNotExist()
         {
+            var function = new Function { Name = "LENGTH", Arguments = ["value"] };
             var parameters = new Dictionary<string, string> { { "value1", "value1" } };
-            var act = () => FunctionUtils.Execute("LENGTH(value)", parameters);
+            string act() => FunctionUtils.Execute(function, parameters);
 
-            Assert.Throws<Exception>(act);
+            Assert.Throws<Exception>((Func<string>)act);
         }
     }
 
@@ -110,8 +118,9 @@ public static class FunctionUtilsTests
         [DataRow("", "")]
         public void ShouldWork(string value, string expected)
         {
+            var function = new Function { Name = "URLENCODE", Arguments = ["value"] };
             var parameters = new Dictionary<string, string> { { "value", value } };
-            var result = FunctionUtils.Execute("URLENCODE(value)", parameters);
+            var result = FunctionUtils.Execute(function, parameters);
 
             Assert.AreEqual(expected, result);
         }
@@ -119,10 +128,11 @@ public static class FunctionUtilsTests
         [TestMethod]
         public void ShouldThrowWhenParameterDoesNotExist()
         {
+            var function = new Function { Name = "URLENCODE", Arguments = ["value"] };
             var parameters = new Dictionary<string, string> { { "value1", "value1" } };
-            var act = () => FunctionUtils.Execute("URLENCODE(value)", parameters);
+            string act() => FunctionUtils.Execute(function, parameters);
 
-            Assert.Throws<Exception>(act);
+            Assert.Throws<Exception>((Func<string>)act);
         }
     }
 
@@ -139,8 +149,9 @@ public static class FunctionUtilsTests
         [DataRow("", "")]
         public void ShouldWork(string value, string expected)
         {
+            var function = new Function { Name = "URNENCODE", Arguments = ["value"] };
             var parameters = new Dictionary<string, string> { { "value", value } };
-            var result = FunctionUtils.Execute("URNENCODE(value)", parameters);
+            var result = FunctionUtils.Execute(function, parameters);
 
             Assert.AreEqual(expected, result);
         }
@@ -148,10 +159,11 @@ public static class FunctionUtilsTests
         [TestMethod]
         public void ShouldThrowWhenParameterDoesNotExist()
         {
+            var function = new Function { Name = "URNENCODE", Arguments = ["value"] };
             var parameters = new Dictionary<string, string> { { "value1", "value1" } };
-            var act = () => FunctionUtils.Execute("URNENCODE(value)", parameters);
+            string act() => FunctionUtils.Execute(function, parameters);
 
-            Assert.Throws<Exception>(act);
+            Assert.Throws<Exception>((Func<string>)act);
         }
     }
 
@@ -169,8 +181,9 @@ public static class FunctionUtilsTests
         [DataRow("", "")]
         public void ShouldWork(string value, string expected)
         {
+            var function = new Function { Name = "URLDECODE", Arguments = ["value"] };
             var parameters = new Dictionary<string, string> { { "value", value } };
-            var result = FunctionUtils.Execute("URLDECODE(value)", parameters);
+            var result = FunctionUtils.Execute(function, parameters);
 
             Assert.AreEqual(expected, result);
         }
@@ -178,10 +191,11 @@ public static class FunctionUtilsTests
         [TestMethod]
         public void ShouldThrowWhenParameterDoesNotExist()
         {
+            var function = new Function { Name = "URLDECODE", Arguments = ["value"] };
             var parameters = new Dictionary<string, string> { { "value1", "value1" } };
-            var act = () => FunctionUtils.Execute("URLDECODE(value)", parameters);
+            string act() => FunctionUtils.Execute(function, parameters);
 
-            Assert.Throws<Exception>(act);
+            Assert.Throws<Exception>((Func<string>)act);
         }
     }
 
@@ -199,8 +213,9 @@ public static class FunctionUtilsTests
         [DataRow("", "")]
         public void ShouldWork(string value, string expected)
         {
+            var function = new Function { Name = "URNDECODE", Arguments = ["value"] };
             var parameters = new Dictionary<string, string> { { "value", value } };
-            var result = FunctionUtils.Execute("URNDECODE(value)", parameters);
+            var result = FunctionUtils.Execute(function, parameters);
 
             Assert.AreEqual(expected, result);
         }
@@ -208,10 +223,11 @@ public static class FunctionUtilsTests
         [TestMethod]
         public void ShouldThrowWhenParameterDoesNotExist()
         {
+            var function = new Function { Name = "URNDECODE", Arguments = ["value"] };
             var parameters = new Dictionary<string, string> { { "value1", "value1" } };
-            var act = () => FunctionUtils.Execute("URNDECODE(value)", parameters);
+            string act() => FunctionUtils.Execute(function, parameters);
 
-            Assert.Throws<Exception>(act);
+            Assert.Throws<Exception>((Func<string>)act);
         }
     }
 
@@ -228,8 +244,9 @@ public static class FunctionUtilsTests
         [DataRow("000", "0")]
         public void ShouldWork(string value, string expected)
         {
+            var function = new Function { Name = "GS1CHECKSUM", Arguments = ["value"] };
             var parameters = new Dictionary<string, string> { { "value", value } };
-            var result = FunctionUtils.Execute("GS1CHECKSUM(value)", parameters);
+            var result = FunctionUtils.Execute(function, parameters);
 
             Assert.AreEqual(expected, result);
         }
@@ -237,10 +254,11 @@ public static class FunctionUtilsTests
         [TestMethod]
         public void ShouldThrowWhenParameterDoesNotExist()
         {
+            var function = new Function { Name = "GS1CHECKSUM", Arguments = ["value"] };
             var parameters = new Dictionary<string, string> { { "value1", "value1" } };
-            var act = () => FunctionUtils.Execute("GS1CHECKSUM(value)", parameters);
+            string act() => FunctionUtils.Execute(function, parameters);
 
-            Assert.Throws<Exception>(act);
+            Assert.Throws<Exception>((Func<string>)act);
         }
     }
 
@@ -252,15 +270,16 @@ public static class FunctionUtilsTests
     public class UnknownFunction
     {
         [TestMethod]
-        [DataRow("DECODE(value,5)")]
-        [DataRow("SUP(value,5)")]
-        [DataRow("UNKNOWN(value)")]
-        public void ShouldThrow(string functionDefinition)
+        [DataRow("DECODE", new[] { "value", "5" })]
+        [DataRow("SUP", new[] { "value", "5" })]
+        [DataRow("UNKNOWN", new[] { "value" })]
+        public void ShouldThrow(string name, string[] arguments)
         {
+            var function = new Function { Name = name, Arguments = arguments };
             var parameters = new Dictionary<string, string> { { "value", "test" } };
-            var act = () => FunctionUtils.Execute(functionDefinition, parameters);
+            string act() => FunctionUtils.Execute(function, parameters);
 
-            Assert.Throws<Exception>(act);
+            Assert.Throws<Exception>((Func<string>)act);
         }
     }
 

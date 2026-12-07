@@ -1,19 +1,14 @@
-﻿using System.Text.Json.Serialization;
+﻿using System.Text.RegularExpressions;
 
 namespace DigitalLinkToolkit.Translation.Model.EPCs;
 
 public class Option
 {
-    [JsonPropertyName("optionKey")]
+    public required Level Level { get; set; }
     public required string OptionKey { get; set; }
-    [JsonPropertyName("pattern")]
-    public required string Pattern { get; set; }
-    [JsonPropertyName("grammar")]
+    public required Regex Pattern { get; set; }
     public required string Grammar { get; set; }
-    [JsonPropertyName("aiSequence")]
-    public IEnumerable<string> AISequence { get; set; } = [];
-    [JsonPropertyName("encodedAI")]
-    public IEnumerable<EncodedAI> EncodedAIs { get; set; } = [];
-    [JsonPropertyName("field")]
-    public IEnumerable<Field> Fields { get; set; } = [];
+    public List<string> AISequence { get; set; } = [];
+    public List<EncodedAI> EncodedAIs { get; set; } = [];
+    public List<Field> Fields { get; set; } = [];
 }
