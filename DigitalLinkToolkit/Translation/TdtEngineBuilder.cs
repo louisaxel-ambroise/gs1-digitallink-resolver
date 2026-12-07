@@ -1,13 +1,14 @@
 ﻿using DigitalLinkToolkit.Translation.Model.EPCs;
+using DigitalLinkToolkit.Translation.Model.Schemas;
 using DigitalLinkToolkit.Translation.Model.Tables;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
 namespace DigitalLinkToolkit.Translation;
 
-public sealed class TdtEngineBuilder
+public sealed partial class TdtEngineBuilder
 {
-    private readonly List<Scheme> _schemes = [];
+    private readonly List<Model.Schemas.Scheme> _schemes = [];
     private readonly List<Table> _tables = [];
 
     public TdtEngineBuilder AddDefinitionFile(string definitionFilePath) => AddDefinitionFile(File.OpenRead(definitionFilePath));
@@ -90,11 +91,11 @@ public sealed class TdtEngineBuilder
         return new TableF(ais);
     }
 
-    private static List<CompiledScheme> Compile(List<Scheme> schemes)
+    private static List<Model.EPCs.Scheme> Compile(List<Model.Schemas.Scheme> schemes)
     {
         return [.. schemes.Select(scheme =>
         {
-            var compiledScheme = new CompiledScheme
+            var compiledScheme = new Model.EPCs.Scheme
             {
                 Levels = [],
                 Name = scheme.Name,
@@ -104,7 +105,7 @@ public sealed class TdtEngineBuilder
 
             foreach(var level in scheme.Levels)
             {
-                var compiledLevel = new CompiledLevel
+                var compiledLevel = new Model.EPCs.Level
                 {
                     DigitalLinkToolkitKeyQualifiers = level.DigitalLinkToolkitKeyQualifiers,
                     PrefixMatch = level.PrefixMatch,
@@ -119,15 +120,15 @@ public sealed class TdtEngineBuilder
 
                 foreach(var option in level.Options)
                 {
-                    var compiledOption = new CompiledOption
+                    var compiledOption = new Model.EPCs.Option
                     {
                         AISequence = [.. option.AISequence],
-                        EncodedAIs = [.. option.EncodedAIs.Select(encodedAI => new CompiledEncodedAI
+                        EncodedAIs = [.. option.EncodedAIs.Select(encodedAI => new Model.EPCs.EncodedAI
                         {
                             AI = encodedAI.AI,
                             Name = encodedAI.Name
                         })],
-                        Fields = [.. option.Fields.Select(field => new CompiledField
+                        Fields = [.. option.Fields.Select(field => new Model.EPCs.Field
                         {
                             CharacterSet = RegexStore.GetRegex(field.CharacterSet),
                             Name = field.Name,
@@ -154,14 +155,14 @@ public sealed class TdtEngineBuilder
         })];
     }
 
-    private static CompiledRule MapRule(Rule rule)
+    private static Model.EPCs.Rule MapRule(Model.Schemas.Rule rule)
     {
-        return new CompiledRule
+        return new Model.EPCs.Rule
         {
             CharacterSet = RegexStore.GetRegex(rule.CharacterSet),
             DecimalMaximum = rule.DecimalMaximum,
             DecimalMinimum = rule.DecimalMinimum,
-            Function = rule.Function,
+            Function = MapFunction(rule.Function),
             InputFormat = rule.InputFormat,
             Length = rule.Length,
             NewFieldName = rule.NewFieldName,
@@ -171,6 +172,22 @@ public sealed class TdtEngineBuilder
             BitPadDir = rule.BitPadDir
         };
     }
+
+    private static Function MapFunction(string function)
+    {
+        var match = FunctionRegex.Match(function);
+        var functionName = match.Groups["function"];
+        var functionArgs = match.Groups["params"];
+
+        return new Function
+        {
+            Name = functionName.Value,
+            Arguments = functionArgs.Value.Split(',')
+        };
+    }
+
+    [GeneratedRegex("^(?<function>[a-zA-Z0-9]+)\\((?<params>[a-zA-Z0-9,]+)\\)$")]
+    private static partial Regex FunctionRegex { get; }
 }
 
 internal sealed class RegexStore
@@ -181,7 +198,7 @@ internal sealed class RegexStore
     {
         if (!_regexCache.TryGetValue(pattern, out var regex))
         {
-            regex = new Regex(pattern);
+            regex = new Regex(pattern, RegexOptions.Compiled | RegexOptions.Singleline | RegexOptions.NonBacktracking);
             _regexCache[pattern] = regex;
         }
 

@@ -1,20 +1,24 @@
 ﻿using DigitalLinkToolkit.Translation;
 using DigitalLinkToolkit.Translation.Functions;
-using DigitalLinkToolkit.Translation.Model.Tables;
+using DigitalLinkToolkit.Translation.Model.EPCs;
 using System.Text.Json;
 
 namespace DigitalLinkToolkit.Tests.Translation.Functions;
 
 public static class TagDataStandardFunctionsTest
 {
-    private static Row CreateRow(string section) => new() { RowData = new() { { "c", JsonElement.Parse($"\"{section}\"") } } };
+    private static AIRow CreateRow(string section) => new()
+    {
+        AI = "00",
+        Components = [new() { Format = "test", SpecSection = section }]
+    };
 
     #region ParseFixedBitLengthNumeric
 
     [TestClass]
     public class ParseFixedBitLengthNumeric
     {
-        public Row Row = CreateRow("14.5.2");
+        public AIRow AIRow = CreateRow("14.5.2");
 
         [TestMethod]
         [DataRow(2, "0")]
@@ -23,9 +27,9 @@ public static class TagDataStandardFunctionsTest
         public void ShouldWork(int length, string expected)
         {
             var binaryInput = new Bitstream("001001110");
-            Row.RowData.Add("e", JsonElement.Parse($"\"{length}\""));
+            AIRow.Components[0].FixedLengthBits = length;
 
-            var result = TagDataStandardFunctions.Parse(Row, binaryInput);
+            var result = TagDataStandardFunctions.Parse(AIRow, binaryInput);
 
             Assert.AreEqual(expected, result);
         }
@@ -34,9 +38,9 @@ public static class TagDataStandardFunctionsTest
         public void ShouldFailWhenBitStreamHasNotEnoughData()
         {
             var binaryInput = new Bitstream("001001110");
-            Row.RowData.Add("e", JsonElement.Parse($"\"10\""));
+            AIRow.Components[0].FixedLengthBits = 10;
 
-            string act() => TagDataStandardFunctions.Parse(Row, binaryInput);
+            string act() => TagDataStandardFunctions.Parse(AIRow, binaryInput);
 
             Assert.Throws<Exception>(act);
         }
@@ -49,7 +53,7 @@ public static class TagDataStandardFunctionsTest
     [TestClass]
     public class ParsePrioritizedDate
     {
-        public Row Row = CreateRow("14.5.3");
+        public AIRow AIRow = CreateRow("14.5.3");
 
         [TestMethod]
         [DataRow("00110110100010001101", "520413")]
@@ -58,7 +62,7 @@ public static class TagDataStandardFunctionsTest
         {
             var binaryInput = new Bitstream(bitStream);
 
-            var result = TagDataStandardFunctions.Parse(Row, binaryInput);
+            var result = TagDataStandardFunctions.Parse(AIRow, binaryInput);
 
             Assert.AreEqual(expected, result);
         }
@@ -70,7 +74,7 @@ public static class TagDataStandardFunctionsTest
         {
             var binaryInput = new Bitstream(bitStream);
 
-            string act() => TagDataStandardFunctions.Parse(Row, binaryInput);
+            string act() => TagDataStandardFunctions.Parse(AIRow, binaryInput);
 
             Assert.Throws<Exception>(act);
         }
@@ -79,7 +83,7 @@ public static class TagDataStandardFunctionsTest
         public void ShouldFailWhenBitStreamHasNotEnoughData()
         {
             var binaryInput = new Bitstream("00101001110");
-            string act() => TagDataStandardFunctions.Parse(Row, binaryInput);
+            string act() => TagDataStandardFunctions.Parse(AIRow, binaryInput);
 
             Assert.Throws<Exception>(act);
         }
@@ -87,14 +91,14 @@ public static class TagDataStandardFunctionsTest
     [TestClass]
     public class FormatPrioritizedDate
     {
-        public Row Row = CreateRow("14.5.3");
+        public AIRow AIRow = CreateRow("14.5.3");
 
         [TestMethod]
         [DataRow("520413", "00000110100010001101")]
         [DataRow("201230", "00000010100110011110")]
         public void ShouldWork(string input, string expected)
         {
-            var result = TagDataStandardFunctions.Format(Row, input);
+            var result = TagDataStandardFunctions.Format(AIRow, input);
 
             Assert.AreEqual(expected, result);
         }
@@ -107,7 +111,7 @@ public static class TagDataStandardFunctionsTest
     [TestClass]
     public class ParseFixedLengthNumeric
     {
-        public Row Row = CreateRow("14.5.4");
+        public AIRow AIRow = CreateRow("14.5.4");
 
         [TestMethod]
         [DataRow("00110110100010001101", 16, "3688")]
@@ -115,9 +119,9 @@ public static class TagDataStandardFunctionsTest
         public void ShouldWork(string bitStream, int length, string expected)
         {
             var binaryInput = new Bitstream(bitStream);
-            Row.RowData.Add("e", JsonElement.Parse($"\"{length}\""));
+            AIRow.Components[0].FixedLengthBits = length;
 
-            var result = TagDataStandardFunctions.Parse(Row, binaryInput);
+            var result = TagDataStandardFunctions.Parse(AIRow, binaryInput);
 
             Assert.AreEqual(expected, result);
         }
@@ -126,9 +130,9 @@ public static class TagDataStandardFunctionsTest
         public void ShouldFailWhenBitStreamHasNotEnoughData()
         {
             var binaryInput = new Bitstream("00101001110");
-            Row.RowData.Add("e", JsonElement.Parse($"\"20\""));
+            AIRow.Components[0].FixedLengthBits = 20;
 
-            string act() => TagDataStandardFunctions.Parse(Row, binaryInput);
+            string act() => TagDataStandardFunctions.Parse(AIRow, binaryInput);
 
             Assert.Throws<Exception>(act);
         }
@@ -137,7 +141,7 @@ public static class TagDataStandardFunctionsTest
     [TestClass]
     public class FormatFixedLengthNumeric
     {
-        public Row Row = CreateRow("14.5.4");
+        public AIRow AIRow = CreateRow("14.5.4");
 
         [TestMethod]
                           
@@ -145,7 +149,7 @@ public static class TagDataStandardFunctionsTest
         [DataRow("529", "010100101001")]
         public void ShouldWork(string input, string expected)
         {
-            var result = TagDataStandardFunctions.Format(Row, input);
+            var result = TagDataStandardFunctions.Format(AIRow, input);
 
             Assert.AreEqual(expected, result);
         }
@@ -158,7 +162,7 @@ public static class TagDataStandardFunctionsTest
     [TestClass]
     public class ParseDelimitedOrTerminatedNumeric
     {
-        public Row Row = CreateRow("14.5.5");
+        public AIRow AIRow = CreateRow("14.5.5");
 
         [TestMethod, Ignore("TODO")]
         public void ShouldWork()
@@ -173,7 +177,7 @@ public static class TagDataStandardFunctionsTest
     [TestClass]
     public class ParseVariableLengthAlphanumeric
     {
-        public Row Row = CreateRow("14.5.6");
+        public AIRow AIRow = CreateRow("14.5.6");
 
         [TestMethod]
         [DataRow("01001001001010010100", 1, 3, "9381")]
@@ -182,10 +186,10 @@ public static class TagDataStandardFunctionsTest
         public void ShouldWork(string bitStream, int encoding, int length, string expected)
         {
             var binaryInput = new Bitstream(bitStream);
-            Row.RowData.Add("f", JsonElement.Parse($"\"{encoding}\""));
-            Row.RowData.Add("g", JsonElement.Parse($"\"{length}\""));
+            AIRow.Components[0].EncodingIndicatorBits = encoding;
+            AIRow.Components[0].LengthIndicatorBits = length;
 
-            var result = TagDataStandardFunctions.Parse(Row, binaryInput);
+            var result = TagDataStandardFunctions.Parse(AIRow, binaryInput);
 
             Assert.AreEqual(expected, result);
         }
@@ -194,10 +198,10 @@ public static class TagDataStandardFunctionsTest
         public void ShouldThrowWhenEncodingIsNotInValidRange()
         {
             var binaryInput = new Bitstream("011101000111011110100101100101101000");
-            Row.RowData.Add("f", JsonElement.Parse($"\"5\""));
-            Row.RowData.Add("g", JsonElement.Parse($"\"3\""));
+            AIRow.Components[0].EncodingIndicatorBits = 5;
+            AIRow.Components[0].FixedLengthBits = 3;
 
-            string act() => TagDataStandardFunctions.Parse(Row, binaryInput);
+            string act() => TagDataStandardFunctions.Parse(AIRow, binaryInput);
 
             Assert.Throws<Exception>(act);
         }
@@ -206,10 +210,10 @@ public static class TagDataStandardFunctionsTest
         public void ShouldThrowWhenBitStreamIsTooShort()
         {
             var binaryInput = new Bitstream("01110100011101111010010");
-            Row.RowData.Add("f", JsonElement.Parse($"\"3\""));
-            Row.RowData.Add("g", JsonElement.Parse($"\"3\""));
+            AIRow.Components[0].EncodingIndicatorBits = 3;
+            AIRow.Components[0].FixedLengthBits = 3;
 
-            string act() => TagDataStandardFunctions.Parse(Row, binaryInput);
+            string act() => TagDataStandardFunctions.Parse(AIRow, binaryInput);
 
             Assert.Throws<Exception>(act);
         }
@@ -222,7 +226,7 @@ public static class TagDataStandardFunctionsTest
     [TestClass]
     public class ParseSingleDataBit
     {
-        public Row Row = CreateRow("14.5.7");
+        public AIRow AIRow = CreateRow("14.5.7");
 
         [TestMethod]
         [DataRow("0")]
@@ -231,7 +235,7 @@ public static class TagDataStandardFunctionsTest
         {
             var binaryInput = new Bitstream(bitStream);
 
-            var result = TagDataStandardFunctions.Parse(Row, binaryInput);
+            var result = TagDataStandardFunctions.Parse(AIRow, binaryInput);
 
             Assert.AreEqual(bitStream, result);
         }
@@ -241,7 +245,7 @@ public static class TagDataStandardFunctionsTest
         {
             var binaryInput = new Bitstream("");
 
-            string act() => TagDataStandardFunctions.Parse(Row, binaryInput);
+            string act() => TagDataStandardFunctions.Parse(AIRow, binaryInput);
 
             Assert.Throws<Exception>(act);
         }
@@ -250,14 +254,14 @@ public static class TagDataStandardFunctionsTest
     [TestClass]
     public class FormatSingleDataBit
     {
-        public Row Row = CreateRow("14.5.7");
+        public AIRow AIRow = CreateRow("14.5.7");
 
         [TestMethod]
         [DataRow("0")]
         [DataRow("1")]
         public void ShouldWork(string value)
         {
-            var result = TagDataStandardFunctions.Format(Row, value);
+            var result = TagDataStandardFunctions.Format(AIRow, value);
 
             Assert.AreEqual(value, result);
         }
@@ -270,7 +274,7 @@ public static class TagDataStandardFunctionsTest
     [TestClass]
     public class Parse6DigitDateYYMMDD
     {
-        public Row Row = CreateRow("14.5.8");
+        public AIRow AIRow = CreateRow("14.5.8");
 
         [TestMethod]
         [DataRow("1010011101001100", "831012")]
@@ -279,7 +283,7 @@ public static class TagDataStandardFunctionsTest
         {
             var binaryInput = new Bitstream(bitStream);
 
-            var result = TagDataStandardFunctions.Parse(Row, binaryInput);
+            var result = TagDataStandardFunctions.Parse(AIRow, binaryInput);
 
             Assert.AreEqual(expected, result);
         }
@@ -289,7 +293,7 @@ public static class TagDataStandardFunctionsTest
         {
             var binaryInput = new Bitstream("000001011001111");
 
-            string act() => TagDataStandardFunctions.Parse(Row, binaryInput);
+            string act() => TagDataStandardFunctions.Parse(AIRow, binaryInput);
 
             Assert.Throws<Exception>(act);
         }
@@ -298,14 +302,14 @@ public static class TagDataStandardFunctionsTest
     [TestClass]
     public class Format6DigitDateYYMMDD
     {
-        public Row Row = CreateRow("14.5.8");
+        public AIRow AIRow = CreateRow("14.5.8");
 
         [TestMethod]
         [DataRow("831012", "1010011101001100")]
         [DataRow("021231", "0000010110011111")]
         public void ShouldWork(string input, string expected)
         {
-            var result = TagDataStandardFunctions.Format(Row, input);
+            var result = TagDataStandardFunctions.Format(AIRow, input);
 
             Assert.AreEqual(expected, result);
         }
@@ -318,7 +322,7 @@ public static class TagDataStandardFunctionsTest
     [TestClass]
     public class Parse10DigitDateYYMMDDhhmm
     {
-        public Row Row = CreateRow("14.5.9");
+        public AIRow AIRow = CreateRow("14.5.9");
 
         [TestMethod]
         [DataRow("001101010110010001110111001", "2611041457")]
@@ -327,7 +331,7 @@ public static class TagDataStandardFunctionsTest
         {
             var binaryInput = new Bitstream(bitStream);
 
-            var result = TagDataStandardFunctions.Parse(Row, binaryInput);
+            var result = TagDataStandardFunctions.Parse(AIRow, binaryInput);
 
             Assert.AreEqual(expected, result);
         }
@@ -337,7 +341,7 @@ public static class TagDataStandardFunctionsTest
         {
             var binaryInput = new Bitstream("00110101011001000111011100");
 
-            string act() => TagDataStandardFunctions.Parse(Row, binaryInput);
+            string act() => TagDataStandardFunctions.Parse(AIRow, binaryInput);
 
             Assert.Throws<Exception>(act);
         }
@@ -346,14 +350,14 @@ public static class TagDataStandardFunctionsTest
     [TestClass]
     public class Format10DigitDateYYMMDDhhmm
     {
-        public Row Row = CreateRow("14.5.9");
+        public AIRow AIRow = CreateRow("14.5.9");
 
         [TestMethod]
         [DataRow("2611041457", "001101010110010001110111001")]
         [DataRow("0101012359", "000000100010000110111111011")]
         public void ShouldWork(string input, string expected)
         {
-            var result = TagDataStandardFunctions.Format(Row, input);
+            var result = TagDataStandardFunctions.Format(AIRow, input);
 
             Assert.AreEqual(expected, result);
         }
@@ -366,7 +370,7 @@ public static class TagDataStandardFunctionsTest
     [TestClass]
     public class ParseVariableFormatDateOrDateRange
     {
-        public Row Row = CreateRow("14.5.10");
+        public AIRow AIRow = CreateRow("14.5.10");
 
         [TestMethod]
         [DataRow("100000010001000010011010101100100", "010101261104")]
@@ -376,7 +380,7 @@ public static class TagDataStandardFunctionsTest
         {
             var binaryInput = new Bitstream(bitStream);
 
-            var result = TagDataStandardFunctions.Parse(Row, binaryInput);
+            var result = TagDataStandardFunctions.Parse(AIRow, binaryInput);
 
             Assert.AreEqual(expected, result);
         }
@@ -389,7 +393,7 @@ public static class TagDataStandardFunctionsTest
         {
             var binaryInput = new Bitstream(bitStream);
 
-            string act() => TagDataStandardFunctions.Parse(Row, binaryInput);
+            string act() => TagDataStandardFunctions.Parse(AIRow, binaryInput);
 
             Assert.Throws<Exception>(act);
         }
@@ -398,7 +402,7 @@ public static class TagDataStandardFunctionsTest
     [TestClass]
     public class FormatVariableFormatDateOrDateRange
     {
-        public Row Row = CreateRow("14.5.10");
+        public AIRow AIRow = CreateRow("14.5.10");
 
         [TestMethod]
         [DataRow("010101261104", "100000010001000010011010101100100")]
@@ -406,7 +410,7 @@ public static class TagDataStandardFunctionsTest
         [DataRow("261104", "00011010101100100")]
         public void ShouldWork(string input, string expected)
         {
-            var result = TagDataStandardFunctions.Format(Row, input);
+            var result = TagDataStandardFunctions.Format(AIRow, input);
 
             Assert.AreEqual(expected, result);
         }
@@ -419,7 +423,7 @@ public static class TagDataStandardFunctionsTest
     [TestClass]
     public class ParseVariablePrecisionDateTime
     {
-        public Row Row = CreateRow("14.5.11");
+        public AIRow AIRow = CreateRow("14.5.11");
 
         [TestMethod]
         [DataRow("00000000100010000100110", "01010106")]
@@ -430,7 +434,7 @@ public static class TagDataStandardFunctionsTest
         {
             var binaryInput = new Bitstream(bitStream);
 
-            var result = TagDataStandardFunctions.Parse(Row, binaryInput);
+            var result = TagDataStandardFunctions.Parse(AIRow, binaryInput);
 
             Assert.AreEqual(expected, result);
         }
@@ -444,7 +448,7 @@ public static class TagDataStandardFunctionsTest
         {
             var binaryInput = new Bitstream(bitStream);
 
-            string act() => TagDataStandardFunctions.Parse(Row, binaryInput);
+            string act() => TagDataStandardFunctions.Parse(AIRow, binaryInput);
 
             Assert.Throws<Exception>(act);
         }
@@ -453,7 +457,7 @@ public static class TagDataStandardFunctionsTest
     [TestClass]
     public class FormatVariablePrecisionDateTime
     {
-        public Row Row = CreateRow("14.5.11");
+        public AIRow AIRow = CreateRow("14.5.11");
 
         [TestMethod]
         [DataRow("01010106", "00000000100010000100110")]
@@ -462,7 +466,7 @@ public static class TagDataStandardFunctionsTest
         [DataRow("010101", "110000001000100001")]
         public void ShouldWork(string input, string expected)
         {
-            var result = TagDataStandardFunctions.Format(Row, input);
+            var result = TagDataStandardFunctions.Format(AIRow, input);
 
             Assert.AreEqual(expected, result);
         }
@@ -475,7 +479,7 @@ public static class TagDataStandardFunctionsTest
     [TestClass]
     public class ParseCountryCode
     {
-        public Row Row = CreateRow("14.5.12");
+        public AIRow AIRow = CreateRow("14.5.12");
 
         [TestMethod]
         [DataRow("000001000100", "BE")]
@@ -484,7 +488,7 @@ public static class TagDataStandardFunctionsTest
         {
             var binaryInput = new Bitstream(bitStream);
 
-            var result = TagDataStandardFunctions.Parse(Row, binaryInput);
+            var result = TagDataStandardFunctions.Parse(AIRow, binaryInput);
 
             Assert.AreEqual(expected, result);
         }
@@ -494,7 +498,7 @@ public static class TagDataStandardFunctionsTest
         {
             var binaryInput = new Bitstream("00100110001");
 
-            string act() => TagDataStandardFunctions.Parse(Row, binaryInput);
+            string act() => TagDataStandardFunctions.Parse(AIRow, binaryInput);
 
             Assert.Throws<Exception>(act);
         }
@@ -503,14 +507,14 @@ public static class TagDataStandardFunctionsTest
     [TestClass]
     public class FormatCountryCode
     {
-        public Row Row = CreateRow("14.5.12");
+        public AIRow AIRow = CreateRow("14.5.12");
 
         [TestMethod]
         [DataRow("BE", "000001000100")]
         [DataRow("FR", "000101010001")]
         public void ShouldWork(string input, string expected)
         {
-            var result = TagDataStandardFunctions.Format(Row, input);
+            var result = TagDataStandardFunctions.Format(AIRow, input);
 
             Assert.AreEqual(expected, result);
         }
@@ -523,7 +527,7 @@ public static class TagDataStandardFunctionsTest
     [TestClass]
     public class ParseVariableLengthNumericStringWithoutEncodingIndicator
     {
-        public Row Row = CreateRow("14.5.13");
+        public AIRow AIRow = CreateRow("14.5.13");
 
         [TestMethod]
         [DataRow(4, "010000000000000000", "0000")]
@@ -531,10 +535,10 @@ public static class TagDataStandardFunctionsTest
         [DataRow(5, "10010110000010100111100001011100010101111110010001000010101000101", "870585304003151173")]
         public void ShouldWork(int length, string bitStream, string expected)
         {
-            Row.RowData.Add("g", JsonElement.Parse($"\"{length}\""));
+            AIRow.Components[0].LengthIndicatorBits = length;
             var binaryInput = new Bitstream(bitStream);
 
-            var result = TagDataStandardFunctions.Parse(Row, binaryInput);
+            var result = TagDataStandardFunctions.Parse(AIRow, binaryInput);
 
             Assert.AreEqual(expected, result);
         }
@@ -544,10 +548,10 @@ public static class TagDataStandardFunctionsTest
         [DataRow(5, "1001011000001010011110000101110001010111111001000100001010100010")]
         public void ShouldThrowWhenBitStreamIsTooShort(int length, string bitStream)
         {
-            Row.RowData.Add("g", JsonElement.Parse($"\"{length}\""));
+            AIRow.Components[0].LengthIndicatorBits = length;
             var binaryInput = new Bitstream(bitStream);
 
-            string act() => TagDataStandardFunctions.Parse(Row, binaryInput);
+            string act() => TagDataStandardFunctions.Parse(AIRow, binaryInput);
 
             Assert.Throws<Exception>(act);
         }
@@ -560,7 +564,7 @@ public static class TagDataStandardFunctionsTest
     [TestClass]
     public class ParseOptionalMinusSignIn1Bit
     {
-        public Row Row = CreateRow("14.5.14");
+        public AIRow AIRow = CreateRow("14.5.14");
 
         [TestMethod]
         [DataRow("0", "")]
@@ -569,7 +573,7 @@ public static class TagDataStandardFunctionsTest
         {
             var binaryInput = new Bitstream(bitStream);
 
-            var result = TagDataStandardFunctions.Parse(Row, binaryInput);
+            var result = TagDataStandardFunctions.Parse(AIRow, binaryInput);
 
             Assert.AreEqual(expected, result);
         }
@@ -579,7 +583,7 @@ public static class TagDataStandardFunctionsTest
         {
             var binaryInput = new Bitstream("");
 
-            string act() => TagDataStandardFunctions.Parse(Row, binaryInput);
+            string act() => TagDataStandardFunctions.Parse(AIRow, binaryInput);
 
             Assert.Throws<Exception>(act);
         }
@@ -588,7 +592,7 @@ public static class TagDataStandardFunctionsTest
     [TestClass]
     public class FormatOptionalMinusSignIn1Bit
     {
-        public Row Row = CreateRow("14.5.14");
+        public AIRow AIRow = CreateRow("14.5.14");
 
         [TestMethod]
         [DataRow("", "0")]
@@ -596,7 +600,7 @@ public static class TagDataStandardFunctionsTest
         public void ShouldWork(string input, string expected)
         {
 
-            var result = TagDataStandardFunctions.Format(Row, input);
+            var result = TagDataStandardFunctions.Format(AIRow, input);
 
             Assert.AreEqual(expected, result);
         }
@@ -606,7 +610,7 @@ public static class TagDataStandardFunctionsTest
         {
             var binaryInput = "+";
 
-            string act() => TagDataStandardFunctions.Format(Row, binaryInput);
+            string act() => TagDataStandardFunctions.Format(AIRow, binaryInput);
 
             Assert.Throws<Exception>(act);
         }

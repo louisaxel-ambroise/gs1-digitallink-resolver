@@ -1,26 +1,20 @@
-﻿using System.Text.RegularExpressions;
+﻿using DigitalLinkToolkit.Translation.Model.EPCs;
 
-namespace DigitalLinkToolkit.Compression.Functions;
+namespace DigitalLinkToolkit.Translation.Functions;
 
 public partial class FunctionUtils
 {
-    private static readonly Regex _regex = FunctionRegex();
-    
-    public static string Execute(string functionDefinition, Dictionary<string, string> parameters)
+    public static string Execute(Function function, Dictionary<string, string> parameters)
     {
-        var match = _regex.Match(functionDefinition);
-        var function = match.Groups["function"].Value;
-        var arguments = match.Groups["params"].Value.Split(',');
-
-        return function switch
+        return function.Name switch
         {
-            "SUBSTR" => Substring(parameters, arguments),
-            "CONCAT" => Concat(parameters, arguments),
-            "LENGTH" => Length(parameters, arguments),
+            "SUBSTR" => Substring(parameters, function.Arguments),
+            "CONCAT" => Concat(parameters, function.Arguments),
+            "LENGTH" => Length(parameters, function.Arguments),
             // split URN and URL encoding if needed
-            "URNENCODE" or "URLENCODE" => UrlEncode(parameters, arguments),
-            "URNDECODE" or "URLDECODE" => UrlDecode(parameters, arguments),
-            "GS1CHECKSUM" => Checksum(parameters, arguments),
+            "URNENCODE" or "URLENCODE" => UrlEncode(parameters, function.Arguments),
+            "URNDECODE" or "URLDECODE" => UrlDecode(parameters, function.Arguments),
+            "GS1CHECKSUM" => Checksum(parameters, function.Arguments),
             _ => throw new ArgumentException("Invalid function definition.")
         };
     }
@@ -96,7 +90,4 @@ public partial class FunctionUtils
             return int.Parse(parameters[value]);
         }
     }
-
-    [GeneratedRegex("^(?<function>[a-zA-Z0-9]+)\\((?<params>[a-zA-Z0-9,]+)\\)$")]
-    private static partial Regex FunctionRegex();
 }

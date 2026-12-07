@@ -1,6 +1,6 @@
 ﻿using System.Text.Json.Serialization;
 
-namespace DigitalLinkToolkit.Translation.Model.EPCs;
+namespace DigitalLinkToolkit.Translation.Model.Schemas;
 
 public class EpcTagDataTranslation
 {

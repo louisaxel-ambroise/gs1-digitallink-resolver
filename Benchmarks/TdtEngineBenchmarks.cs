@@ -33,11 +33,9 @@ public class TdtEngineBenchmarks
     [Benchmark]
     public string? Uri2Binary() => Engine?.Translate(DigitalLink, Parameters, LevelType.Binary);
 
+    [Benchmark]
+    public string? Uri2Uri() => Engine?.Translate(DigitalLink, Parameters, LevelType.Gs1_Digital_Link);
 
-    //[Benchmark]
-    //public string? Uri2Uri() => Engine?.Translate(DigitalLink, Parameters, LevelType.Gs1_Digital_Link);
-
-
-    //[Benchmark]
-    //public string? Binary2Uri() => Engine?.Translate(Binary, BinaryParameters, LevelType.Gs1_Digital_Link);
+    [Benchmark]
+    public string? Binary2Uri() => Engine?.Translate(Binary, BinaryParameters, LevelType.Gs1_Digital_Link);
 }

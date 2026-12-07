@@ -1,14 +1,13 @@
-﻿using DigitalLinkToolkit.Compression.Functions;
-using DigitalLinkToolkit.Translation.Functions;
+﻿using DigitalLinkToolkit.Translation.Functions;
 using DigitalLinkToolkit.Translation.Model.EPCs;
 using System.Data;
 using System.Text;
 using System.Text.Json;
-using OptionProcessor = (DigitalLinkToolkit.Translation.Model.EPCs.CompiledOption Option, string PreProcessedInput);
+using OptionProcessor = (DigitalLinkToolkit.Translation.Model.EPCs.Option Option, string PreProcessedInput, System.Text.RegularExpressions.Match Match);
 
 namespace DigitalLinkToolkit.Translation;
 
-public sealed class TdTEngine(List<CompiledScheme> schemes, TableF tableF, TableK tableK)
+public sealed class TdTEngine(List<Scheme> schemes, TableF tableF, TableK tableK)
 {
     private readonly GrammarFormatter _formatter = new(tableF);
 
@@ -89,14 +88,14 @@ public sealed class TdTEngine(List<CompiledScheme> schemes, TableF tableF, Table
     }
 
 
-    private static CompiledOption FindOutputOption(OptionProcessor inputOption, LevelType outputFormat)
+    private static Option FindOutputOption(OptionProcessor inputOption, LevelType outputFormat)
     {
         var level = inputOption.Option.Level.Scheme.Levels.Single(l => l.Type == outputFormat);
 
         return level.Options.Single(o => o.OptionKey == inputOption.Option.OptionKey);
     }
 
-    private static void ApplyRule(Dictionary<string, string> parameters, CompiledRule rule)
+    private static void ApplyRule(Dictionary<string, string> parameters, Model.EPCs.Rule rule)
     {
         var result = FunctionUtils.Execute(rule.Function, parameters);
 
@@ -131,8 +130,7 @@ public sealed class TdTEngine(List<CompiledScheme> schemes, TableF tableF, Table
 
     private void ExtractFieldValues(Dictionary<string, string> parameters, OptionProcessor option)
     {
-        var match = option.Option.Pattern.Match(option.PreProcessedInput);
-        var groups = match.Groups;
+        var groups = option.Match.Groups;
 
         foreach (var field in option.Option.Fields)
         {
@@ -160,7 +158,7 @@ public sealed class TdTEngine(List<CompiledScheme> schemes, TableF tableF, Table
 
         if (option.Option.Level.Type == LevelType.Binary)
         {
-            var remaining = option.PreProcessedInput[match.Length..];
+            var remaining = option.PreProcessedInput[option.Match.Length..];
             var bitstream = new Bitstream(remaining);
 
             if (option.Option.EncodedAIs.Count != 0)
@@ -198,7 +196,7 @@ public sealed class TdTEngine(List<CompiledScheme> schemes, TableF tableF, Table
         }
     }
 
-    private static bool TryPreProcessInput(InputValue input, CompiledOption option, out string result)
+    private static bool TryPreProcessInput(InputValue input, Option option, out string result)
     {
         if (option.Level.Type == LevelType.Gs1_Digital_Link)
         {
@@ -214,7 +212,7 @@ public sealed class TdTEngine(List<CompiledScheme> schemes, TableF tableF, Table
 
             foreach (var ai in option.AISequence)
             {
-                if (parts[startIndex..].IndexOf(ai) is var index && index >= 0 && index < parts.Length - startIndex - 1)
+                if (parts.AsSpan()[startIndex..].IndexOf(ai) is var index && index >= 0 && index < parts.Length - startIndex - 1)
                 {
                     path = path.Append('/').Append(ai).Append('/').Append(parts[startIndex + index + 1]);
                 }
@@ -241,7 +239,7 @@ public sealed class TdTEngine(List<CompiledScheme> schemes, TableF tableF, Table
 
             return true;
         }
-        else if (option.Level.Type == LevelType.Gs1_AI_Json && option.AISequence.Any())
+        else if (option.Level.Type == LevelType.Gs1_AI_Json && option.AISequence.Count > 0)
         {
             var json = input.ParseJson();
             var resultJson = new Dictionary<string, string>();
@@ -309,14 +307,14 @@ public sealed class TdTEngine(List<CompiledScheme> schemes, TableF tableF, Table
         return false;
     }
 
-    private string ParseEncodedAI(CompiledEncodedAI encodedAI, Bitstream bitStream)
+    private string ParseEncodedAI(EncodedAI encodedAI, Bitstream bitStream)
     {
         var aiRow = tableF.Find(encodedAI.AI);
 
         return TagDataStandardFunctions.Parse(aiRow, bitStream);
     }
 
-    private static string ParseBinaryField(CompiledField field, string value)
+    private static string ParseBinaryField(Field field, string value)
     {
         if(field.BitPadDir is not null)
         {
@@ -351,7 +349,7 @@ public sealed class TdTEngine(List<CompiledScheme> schemes, TableF tableF, Table
         return parameters.Select(p => p.Split('=', 2)).ToDictionary(kv => kv[0], kv => kv.Length > 1 ? kv[1] : string.Empty);
     }
 
-    private IEnumerable<CompiledLevel> FindCandidateSchemes(string input, Dictionary<string, string> parameters)
+    private IEnumerable<Level> FindCandidateSchemes(string input, Dictionary<string, string> parameters)
     {
         return schemes.SelectMany(candidate =>
         {
@@ -361,7 +359,7 @@ public sealed class TdTEngine(List<CompiledScheme> schemes, TableF tableF, Table
         });
     }
 
-    private static OptionProcessor FindInputOption(string input, IEnumerable<CompiledLevel> levels, Dictionary<string, string> parameters)
+    private static OptionProcessor FindInputOption(string input, IEnumerable<Level> levels, Dictionary<string, string> parameters)
     {
         var inputValue = new InputValue(input);
 
@@ -380,9 +378,14 @@ public sealed class TdTEngine(List<CompiledScheme> schemes, TableF tableF, Table
 
             foreach (var option in candidate.Options)
             {
-                if (MatchesOptionKey(option, optionKey) && TryPreProcessInput(inputValue, option, out var preProcessedInput) && option.Pattern.IsMatch(preProcessedInput))
+                if (MatchesOptionKey(option, optionKey) && TryPreProcessInput(inputValue, option, out var preProcessedInput))
                 {
-                    return (option, preProcessedInput);
+                    var match = option.Pattern.Match(preProcessedInput);
+
+                    if(match.Success)
+                    {
+                        return (option, preProcessedInput, match);
+                    }
                 }
             }
         }
@@ -390,7 +393,7 @@ public sealed class TdTEngine(List<CompiledScheme> schemes, TableF tableF, Table
         throw new Exception("No matching option found");
     }
 
-    private static bool MatchesOptionKey(CompiledOption option, string? optionKey)
+    private static bool MatchesOptionKey(Option option, string? optionKey)
     {
         return optionKey is null || option.OptionKey == optionKey;
     }
@@ -429,7 +432,7 @@ internal sealed class InputValue(string value)
         return _json ?? [];
     }
 
-    internal Span<string> ParseUrl(out int pathStart)
+    internal string[] ParseUrl(out int pathStart)
     {
         if(_pathStart is null && _parts is null)
         {
@@ -438,7 +441,7 @@ internal sealed class InputValue(string value)
             
             if (queryStart > 0)
             {
-                _parts = [.. value[((_pathStart ?? -1) + 1)..queryStart].Split('/', StringSplitOptions.RemoveEmptyEntries).Union(value[(queryStart + 1)..].Split('&').SelectMany(s => s.Split('=')))];
+                _parts = [.. value[((_pathStart ?? -1) + 1)..queryStart].Split('/', StringSplitOptions.RemoveEmptyEntries).Union(value[(queryStart + 1)..].Split('&', '='))];
             }
             else
             {

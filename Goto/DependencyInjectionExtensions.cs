@@ -33,10 +33,6 @@ public static class DependencyInjectionExtensions
         CompanyPrefix.Initialize("wwwroot/gcpprefixformatlist.xml");
         ApplicationIdentifiers.Initialize("wwwroot/ApplicationIdentifiers.json", new() { PropertyNameCaseInsensitive = true });
 
-        var engine = tdtEngineBuilder.BuildEngine();
-
-        var r = engine.Translate("https://id.goto.it.com/01/05414195535264/22/99999/10/123456/21/456456", "gcplength=10;dataToggle=1;filter=1;uriStem=https://test.com", LevelType.Gs1_Digital_Link);
-
         builder.Services.AddSingleton(tdtEngineBuilder.BuildEngine());
         builder.Services.AddSingleton(ApplicationIdentifiers.Shared);
         builder.Services.AddSingleton<DigitalLinkConverter>();

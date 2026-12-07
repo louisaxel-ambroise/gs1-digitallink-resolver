@@ -1,5 +1,4 @@
-﻿using DigitalLinkToolkit.Conversion;
-using DigitalLinkToolkit.Translation.Functions;
+﻿using DigitalLinkToolkit.Translation.Functions;
 using DigitalLinkToolkit.Translation.Model.EPCs;
 using System.Numerics;
 using System.Text;
@@ -8,35 +7,36 @@ namespace DigitalLinkToolkit.Translation;
 
 internal sealed class GrammarFormatter(TableF tableF)
 {
-    internal string Format(CompiledOption option, Dictionary<string, string> parameters)
+    internal string Format(Option option, Dictionary<string, string> parameters)
     {
         var qualifiers = GetQualifiers(option.Level);
 
         if (string.IsNullOrEmpty(option.Grammar))
             return string.Empty;
 
-        var builder = new StringBuilder(option.Grammar.Length);
-        var length = option.Grammar.Length;
+        var grammar = option.Grammar.AsSpan();
+        var builder = new StringBuilder(grammar.Length);
+        var length = grammar.Length;
         var index = 0;
 
         while (index < length)
         {
-            var c = option.Grammar[index];
+            var c = grammar[index];
 
             if (c == '\'')
             {
-                var close = option.Grammar.IndexOf('\'', index + 1);
+                var close = grammar[(index+1)..].IndexOf('\'');
+
                 if (close < 0)
                     throw new FormatException("Unterminated quoted literal in grammar.");
 
-                var literalLength = close - (index + 1);
-                if (literalLength > 0)
+                if (close > 0)
                 {
-                    var literal = option.Grammar.Substring(index + 1, literalLength);
+                    var literal = grammar.Slice(index + 1, close);
 
-                    if (option.Level.DigitalLinkToolkitKeyQualifiers.Contains(literal.Trim('/')))
+                    if (qualifiers.Count > 0 && option.Level.DigitalLinkToolkitKeyQualifiers.Contains(literal.Trim('/').ToString()))
                     {
-                        while (qualifiers.Count > 0 && qualifiers.TryDequeue(out var qualifier) && qualifier != literal.Trim('/'))
+                        while (qualifiers.Count > 0 && qualifiers.TryDequeue(out var qualifier) && qualifier != literal.Trim('/').ToString())
                         {
                             if (parameters.TryGetValue("aidc+" + qualifier, out var value))
                             {
@@ -48,7 +48,7 @@ internal sealed class GrammarFormatter(TableF tableF)
                     builder.Append(literal);
                 }
 
-                index = close + 1;
+                index += close + 2;
             }
             else if (char.IsWhiteSpace(c))
             {
@@ -56,24 +56,23 @@ internal sealed class GrammarFormatter(TableF tableF)
             }
             else
             {
-                var nextSpace = option.Grammar.IndexOf(' ', index);
+                var nextSpace = grammar[index..].IndexOf(' ');
                 if (nextSpace == -1)
                 {
-                    nextSpace = length;
+                    nextSpace = grammar[index..].Length;
                 }
 
-                var keyLength = nextSpace - index;
-                var key = option.Grammar.Substring(index, keyLength);
+                var key = grammar.Slice(index, nextSpace).ToString();
 
                 FormatValue(builder, option, parameters, key);
-                index = nextSpace;
+                index += nextSpace;
             }
         }
 
         return builder.ToString();
     }
 
-    private static Queue<string> GetQualifiers(CompiledLevel level)
+    private static Queue<string> GetQualifiers(Level level)
     {
         if(level.Type == LevelType.Gs1_Digital_Link)
         {
@@ -83,7 +82,7 @@ internal sealed class GrammarFormatter(TableF tableF)
         return new();
     }
 
-    private void FormatValue(StringBuilder builder, CompiledOption option, Dictionary<string, string> parameters, string key)
+    private void FormatValue(StringBuilder builder, Option option, Dictionary<string, string> parameters, string key)
     {
         var field = option.Fields.SingleOrDefault(f => f.Name == key);
 
@@ -118,7 +117,7 @@ internal sealed class GrammarFormatter(TableF tableF)
         }
     }
 
-    private string Format(CompiledEncodedAI encodedAI, Dictionary<string, string> parameters)
+    private string Format(EncodedAI encodedAI, Dictionary<string, string> parameters)
     {
         if (!parameters.TryGetValue(encodedAI.Name, out var value))
         {
@@ -130,7 +129,7 @@ internal sealed class GrammarFormatter(TableF tableF)
         return TagDataStandardFunctions.Format(row, value);
     }
 
-    private static string? Format(CompiledField field, string value)
+    private static string? Format(Field field, string value)
     {
         if(field.Encoding is not null)
         {
