@@ -136,7 +136,7 @@ public sealed partial class TdtEngineBuilder
                             BitLength = field.BitLength,
                             Encoding = field.Encoding,
                             BitPadDir = field.BitPadDir,
-                            PadChar = field.PadChar,
+                            PadChar = field.PadChar ?? '0',
                             PadDir = field.PadDir
                         })],
                         Grammar = option.Grammar,

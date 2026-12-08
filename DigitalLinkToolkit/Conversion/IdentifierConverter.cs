@@ -5,7 +5,7 @@ using DigitalLinkToolkit.Exceptions;
 
 namespace DigitalLinkToolkit.Conversion;
 
-public sealed class IdentifierConverter(ApplicationIdentifiers identifiers)
+public sealed class IdentifierConverter(ApplicationIdentifiers identifiers, CompanyPrefix companyPrefixes)
 {
     public Identifier Parse(string input)
     {
@@ -47,14 +47,14 @@ public sealed class IdentifierConverter(ApplicationIdentifiers identifiers)
         return true;
     }
 
-    private static bool ValidateKey(AIIdentifier key, string value, out string? companyPrefix)
+    private bool ValidateKey(AIIdentifier key, string value, out string? companyPrefix)
     {
         companyPrefix = null;
         if (value.Length > key.Components.Sum(c => c.Length)) return false;
 
         var gcpComponent = key.Components[0];
         var trimmedValue = value[gcpComponent.Gcp..];
-        var gcpLength = CompanyPrefix.GetCompanyPrefixLength(trimmedValue);
+        var gcpLength = companyPrefixes.GetCompanyPrefixLength(trimmedValue);
 
         if(gcpLength < 0 || trimmedValue.Length < gcpLength) return false;
 

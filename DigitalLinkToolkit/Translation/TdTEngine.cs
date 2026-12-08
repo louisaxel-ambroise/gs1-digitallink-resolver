@@ -319,8 +319,8 @@ public sealed class TdTEngine(List<Scheme> schemes, TableF tableF, TableK tableK
         if(field.BitPadDir is not null)
         {
             value = field.BitPadDir is Direction.Left
-                ? value.TrimStart(field.PadChar ?? '0')
-                : value.TrimEnd(field.PadChar ?? '0');
+                ? value.TrimStart(field.PadChar)
+                : value.TrimEnd(field.PadChar);
         }
 
         string parsedValue;

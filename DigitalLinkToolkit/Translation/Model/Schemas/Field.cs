@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace DigitalLinkToolkit.Translation.Model.Schemas;
 
-public class Field
+public sealed record Field
 {
     [JsonPropertyName("seq")]
     public required int Seq { get; set; }

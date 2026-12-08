@@ -1,6 +1,6 @@
 ﻿namespace DigitalLinkToolkit.Translation.Model.EPCs;
 
-public class EncodedAI
+public sealed record EncodedAI
 {
     public required string Name { get; set; }
     public required string AI { get; set; }

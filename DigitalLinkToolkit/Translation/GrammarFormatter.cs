@@ -137,31 +137,34 @@ internal sealed class GrammarFormatter(TableF tableF)
         }
         if (field.BitLength is not null)
         {
-            if(BigInteger.TryParse(value, out var parsedValue))
+            string formatted = field.BitLength switch
             {
-                var formatted = BigIntegerToBinaryString(parsedValue);
+                < 64 => Convert.ToString(Convert.ToInt64(value), 2),
+                >= 64 => BigIntegerToBinaryString(value),
+                _ => throw new InvalidOperationException("Value is not a valid number")
+            };
 
-                if(formatted.Length < field.BitLength)
-                {
-                    formatted = field.BitPadDir == Direction.Left
-                        ? formatted.PadLeft(field.BitLength.Value, field.PadChar ?? '0')
-                        : formatted.PadRight(field.BitLength.Value, field.PadChar ?? '0');
-                }
-
-                return formatted;
+            if (formatted.Length < field.BitLength)
+            {
+                formatted = field.BitPadDir == Direction.Left
+                    ? formatted.PadLeft(field.BitLength.Value, field.PadChar)
+                    : formatted.PadRight(field.BitLength.Value, field.PadChar);
             }
+
+            return formatted;
         }
 
         return value;
     }
 
-    static string BigIntegerToBinaryString(BigInteger x)
+    static string BigIntegerToBinaryString(string value)
     {
-        if (x.IsZero)
+        if(string.IsNullOrEmpty(value) || value.All(v => v == '0'))
             return "0";
 
-        var srcBytes = x.ToByteArray();
-        Span<char> dstBytes = stackalloc char[(int)x.GetBitLength()];
+        var parsed = BigInteger.Parse(value);
+        var srcBytes = parsed.ToByteArray();
+        Span<char> dstBytes = stackalloc char[(int)parsed.GetBitLength()];
 
         int srcLoc = srcBytes.Length - 1;
         int dstLoc = 0;

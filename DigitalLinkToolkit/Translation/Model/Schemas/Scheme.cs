@@ -2,7 +2,7 @@
 
 namespace DigitalLinkToolkit.Translation.Model.Schemas;
 
-public class Scheme
+public sealed record Scheme
 {
     [JsonPropertyName("name")]
     public required string Name { get; set; }

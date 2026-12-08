@@ -2,7 +2,7 @@
 
 namespace DigitalLinkToolkit.Translation.Model.Schemas;
 
-public class DefinitionFile
+public sealed record DefinitionFile
 {
     [JsonPropertyName("tdt:epcTagDataTranslation")]
     public EpcTagDataTranslation? TagDataTranslation { get; set; }

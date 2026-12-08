@@ -2,7 +2,7 @@
 
 namespace DigitalLinkToolkit.Translation.Model.EPCs;
 
-public class Option
+public sealed record Option
 {
     public required Level Level { get; set; }
     public required string OptionKey { get; set; }

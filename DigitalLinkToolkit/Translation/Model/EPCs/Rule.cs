@@ -2,7 +2,7 @@
 
 namespace DigitalLinkToolkit.Translation.Model.EPCs;
 
-public class Rule
+public sealed record Rule
 {
     public required int Seq { get; set; }
     public required string NewFieldName { get; set; }

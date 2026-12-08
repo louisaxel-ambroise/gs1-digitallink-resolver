@@ -2,16 +2,16 @@
 
 namespace DigitalLinkToolkit.Conversion.Validation;
 
-public static class CompanyPrefix
+public sealed class CompanyPrefix
 {
-    public static bool Validate(string input)
+    public bool Validate(string input)
     {
         var gcpLength = GetCompanyPrefixLength(input);
 
         return gcpLength >= 0 && input.Length >= gcpLength; 
     }
 
-    public static int GetCompanyPrefixLength(string value)
+    public int GetCompanyPrefixLength(string value)
     {
         var current = _root;
 
@@ -23,9 +23,9 @@ public static class CompanyPrefix
         return current.Length;
     }
 
-    private static readonly Node _root = Node.Default;
+    private readonly Node _root = Node.Default;
 
-    private static void SetPrefix(string prefix, int length)
+    private void SetPrefix(string prefix, int length)
     {
         var current = _root;
 
@@ -42,15 +42,16 @@ public static class CompanyPrefix
         current[prefix[^1]] = length;
     }
 
-    public static void Initialize(string fileName)
+    public static CompanyPrefix Initialize(string fileName)
     {
         using var fileReader = File.OpenRead(fileName);
 
-        Initialize(fileReader);
+        return Initialize(fileReader);
     }
 
-    internal static void Initialize(Stream gcpList)
+    internal static CompanyPrefix Initialize(Stream gcpList)
     {
+        var instance = new CompanyPrefix();
         using var reader = XmlReader.Create(gcpList, settings);
 
         while (reader.ReadToFollowing("entry"))
@@ -58,8 +59,10 @@ public static class CompanyPrefix
             var prefix = reader.GetAttribute("prefix") ?? string.Empty;
             var length = int.Parse(reader.GetAttribute("gcpLength") ?? "-1");
 
-            SetPrefix(prefix, length);
+            instance.SetPrefix(prefix, length);
         }
+
+        return instance;
     }
      
     private static readonly XmlReaderSettings settings = new()

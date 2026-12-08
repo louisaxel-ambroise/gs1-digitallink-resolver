@@ -1,6 +1,6 @@
 ﻿namespace DigitalLinkToolkit.Translation.Model.EPCs;
 
-public class Level
+public sealed record Level
 {
     public required Scheme Scheme { get; set; }
     public required LevelType Type { get; set; }

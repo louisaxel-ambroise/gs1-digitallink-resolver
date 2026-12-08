@@ -30,11 +30,12 @@ public static class DependencyInjectionExtensions
         tdtEngineBuilder = Directory.GetFiles("wwwroot/DefinitionFiles", "*.json").Aggregate(tdtEngineBuilder, (builder, file) => builder.AddDefinitionFile(file));
         tdtEngineBuilder = Directory.GetFiles("wwwroot/Tables", "*.json").Aggregate(tdtEngineBuilder, (builder, file) => builder.AddTableFile(file));
 
-        CompanyPrefix.Initialize("wwwroot/gcpprefixformatlist.xml");
-        ApplicationIdentifiers.Initialize("wwwroot/ApplicationIdentifiers.json", new() { PropertyNameCaseInsensitive = true });
+        var companyPrefixes = CompanyPrefix.Initialize("wwwroot/gcpprefixformatlist.xml");
+        var identifiers = ApplicationIdentifiers.Initialize("wwwroot/ApplicationIdentifiers.json", new() { PropertyNameCaseInsensitive = true });
 
         builder.Services.AddSingleton(tdtEngineBuilder.BuildEngine());
-        builder.Services.AddSingleton(ApplicationIdentifiers.Shared);
+        builder.Services.AddSingleton(identifiers);
+        builder.Services.AddSingleton(companyPrefixes);
         builder.Services.AddSingleton<DigitalLinkConverter>();
         builder.Services.AddSingleton<IdentifierConverter>();
 
