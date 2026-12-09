@@ -2,7 +2,7 @@
 
 namespace DigitalLinkToolkit.Translation.Model.Schemas;
 
-public class EncodedAI
+public sealed record EncodedAI
 {
     [JsonPropertyName("seq")]
     public required int Seq { get; set; }

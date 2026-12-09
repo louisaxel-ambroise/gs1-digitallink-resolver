@@ -2,7 +2,7 @@
 
 namespace DigitalLinkToolkit.Translation.Model.EPCs;
 
-public class Field
+public sealed record Field
 {
     public int Seq { get; set; }
     public required string Name { get; set; }
@@ -10,7 +10,7 @@ public class Field
     public int? BitLength { get; set; }
     public string? Compaction { get; set; }
     public string? Compression { get; set; }
-    public char? PadChar { get; set; }
+    public char PadChar { get; set; }
     public Direction? PadDir { get; set; }
     public Direction? BitPadDir { get; set; }
     public string? DecimalMinimum { get; set; }

@@ -5,7 +5,7 @@ using DigitalLinkToolkit.Exceptions;
 
 namespace DigitalLinkToolkit.Conversion;
 
-internal sealed class DigitalLinkBuilder(string hostUrl)
+internal sealed class DigitalLinkBuilder(CompanyPrefix companyPrefixes, string hostUrl)
 {
     public bool HasErrors => _issues.Count != 0;
     public bool HasPrimaryKey => _parsedAIs.Any(ai => ai.Key.Type is AIType.PrimaryKey);
@@ -37,7 +37,7 @@ internal sealed class DigitalLinkBuilder(string hostUrl)
                 else if (!keyValue.Issues.Any())
                 {
                     var value = keyValue.Value[gcpComponent.Gcp..];
-                    var gcpLength = CompanyPrefix.GetCompanyPrefixLength(value);
+                    var gcpLength = companyPrefixes.GetCompanyPrefixLength(value);
 
                     if (gcpLength > 0)
                     {

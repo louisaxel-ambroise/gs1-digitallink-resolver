@@ -9,7 +9,7 @@ using System.Web;
 
 namespace DigitalLinkToolkit.Conversion;
 
-public sealed class DigitalLinkConverter(ApplicationIdentifiers identifiers, TdTEngine translationEngine) 
+public sealed class DigitalLinkConverter(ApplicationIdentifiers identifiers, CompanyPrefix companyPrefixes, TdTEngine translationEngine) 
 {
     public DigitalLink Parse(HttpRequest request)
     {
@@ -31,7 +31,7 @@ public sealed class DigitalLinkConverter(ApplicationIdentifiers identifiers, TdT
 
     public DigitalLink Parse(string host, string path, string query)
     {
-        var builder = new DigitalLinkBuilder(host);
+        var builder = new DigitalLinkBuilder(companyPrefixes, host);
 
         if (path.StartsWith("eh") || path.StartsWith("ex"))
         {
@@ -66,7 +66,7 @@ public sealed class DigitalLinkConverter(ApplicationIdentifiers identifiers, TdT
 
             if (identifiers.TryGetIdentifier(key!, out var ai) && ai.Type is AIType.DataAttribute)
             {
-                builder.RegisterAI(ComponentConverter.Parse(ai, value));
+                builder.RegisterAI(ComponentConverter.Parse(companyPrefixes, ai, value));
             }
             else
             {
@@ -90,7 +90,7 @@ public sealed class DigitalLinkConverter(ApplicationIdentifiers identifiers, TdT
         {
             if (identifiers.TryGetIdentifier(parts[^(i + 1)], out var ai) && ai.Type is AIType.PrimaryKey or AIType.Qualifier)
             {
-                ais.Add(ComponentConverter.Parse(ai, parts[^i]));
+                ais.Add(ComponentConverter.Parse(companyPrefixes, ai, parts[^i]));
 
                 if (ai.Type is AIType.PrimaryKey) break;
             }
@@ -115,7 +115,7 @@ public sealed class DigitalLinkConverter(ApplicationIdentifiers identifiers, TdT
             {
                 if (parts.Length >= 3 && identifiers.TryGetIdentifier(parts[^3], out var key) && key.Type is AIType.PrimaryKey)
                 {
-                    builder.RegisterAI(ComponentConverter.Parse(key, parts[^2]));
+                    builder.RegisterAI(ComponentConverter.Parse(companyPrefixes, key, parts[^2]));
                 }
                 else
                 {
@@ -134,7 +134,7 @@ public sealed class DigitalLinkConverter(ApplicationIdentifiers identifiers, TdT
 
     private bool TryDecompress(string compressedValue, out DigitalLinkBuilder result)
     {
-        result = new("");
+        result = new(companyPrefixes, "");
         var binaryStream = new Bitstream(string.Concat(compressedValue.Select(Alphabets.GetBinary)));
 
         while (binaryStream.Buffer(8))
@@ -244,7 +244,7 @@ public sealed class DigitalLinkConverter(ApplicationIdentifiers identifiers, TdT
                 value += encoding.Read(length, inputStream);
             }
 
-            builder.RegisterAI(ComponentConverter.Parse(ai, value));
+            builder.RegisterAI(ComponentConverter.Parse(companyPrefixes, ai, value));
         }
         else
         {

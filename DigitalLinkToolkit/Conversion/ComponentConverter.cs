@@ -88,7 +88,7 @@ internal static class ComponentConverter
         }
     }
 
-    public static KeyValue Parse(AIIdentifier identifier, string value)
+    public static KeyValue Parse(CompanyPrefix companyPrefixes, AIIdentifier identifier, string value)
     {
         var valueBuilder = new StringBuilder();
         var issues = new List<ValidationIssue>();
@@ -110,7 +110,7 @@ internal static class ComponentConverter
         {
             foreach (var component in identifier.Components)
             {
-                if (component.Flags.HasFlag(ComponentFlag.GCP) && !CompanyPrefix.Validate(value[component.Gcp..]))
+                if (component.Flags.HasFlag(ComponentFlag.GCP) && !companyPrefixes.Validate(value[component.Gcp..]))
                 {
                     var validationIssue = new ValidationIssue
                     {

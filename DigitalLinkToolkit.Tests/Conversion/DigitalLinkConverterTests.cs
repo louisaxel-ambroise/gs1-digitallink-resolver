@@ -9,10 +9,10 @@ public static class DigitalLinkConverterTests
 
     private static DigitalLinkConverter InitializeConverter()
     {
-        CompanyPrefix.Initialize("Resources/gcpprefixformatlist.xml");
-        ApplicationIdentifiers.Initialize("Resources/ApplicationIdentifiers.json", new () { PropertyNameCaseInsensitive = true });
+        var companyPrefixes = CompanyPrefix.Initialize("Resources/gcpprefixformatlist.xml");
+        var applicationIdentifiers = ApplicationIdentifiers.Initialize("Resources/ApplicationIdentifiers.json", new () { PropertyNameCaseInsensitive = true });
         
-        return new DigitalLinkConverter(ApplicationIdentifiers.Shared, new([], new([]), new([])));
+        return new DigitalLinkConverter(applicationIdentifiers, companyPrefixes, new([], new([]), new([])));
     }
 
     #region Parse

@@ -2,7 +2,7 @@
 
 namespace DigitalLinkToolkit.Translation.Model.Schemas;
 
-public class Option
+public sealed record Option
 {
     [JsonPropertyName("optionKey")]
     public required string OptionKey { get; set; }

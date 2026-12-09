@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace DigitalLinkToolkit.Translation.Model.Schemas;
 
-public class Level
+public sealed record Level
 {
     [JsonPropertyName("type")]
     public required LevelType Type { get; set; }

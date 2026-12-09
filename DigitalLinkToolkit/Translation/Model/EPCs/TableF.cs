@@ -1,6 +1,6 @@
 ﻿namespace DigitalLinkToolkit.Translation.Model.EPCs;
 
-public sealed class TableF(List<AIRow> ais)
+public sealed record TableF(List<AIRow> AIs)
 {
-    public AIRow Find(string ai) => ais.Single(row => row.AI == ai);
+    public AIRow Find(string ai) => AIs.Single(row => row.AI == ai);
 }

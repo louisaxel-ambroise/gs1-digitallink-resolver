@@ -1,6 +1,6 @@
 ﻿namespace DigitalLinkToolkit.Translation.Model.EPCs;
 
-public class RowComponent
+public sealed record RowComponent
 {
     public required string Format { get; set; }
     public required string SpecSection { get; set; }
