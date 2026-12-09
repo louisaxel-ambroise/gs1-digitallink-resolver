@@ -1,4 +1,5 @@
-﻿using DigitalLinkToolkit.Translation.Functions;
+﻿using DigitalLinkToolkit.Translation;
+using DigitalLinkToolkit.Translation.Functions;
 using DigitalLinkToolkit.Translation.Model.EPCs;
 
 namespace DigitalLinkToolkit.Tests.Translation.Functions;
@@ -17,7 +18,8 @@ public static class FunctionUtilsTests
         public void ShouldWork(string value, string name, string[] arguments, string expected)
         {
             var function = new Function { Name = name, Arguments = arguments };
-            var parameters = new Dictionary<string, string> { { "value", value } };
+            var parameters = new Parameters(string.Empty);
+            parameters.Set("value", value);
             var result = FunctionUtils.Execute(function, parameters);
 
             Assert.AreEqual(expected, result);
@@ -29,7 +31,8 @@ public static class FunctionUtilsTests
         public void ShouldThrowWhenInvalidArgumentLength(string value, string name, string[] arguments)
         {
             var function = new Function { Name = name, Arguments = arguments };
-            var parameters = new Dictionary<string, string> { { "value", value } };
+            var parameters = new Parameters(string.Empty);
+            parameters.Set("value", value);
             string act() => FunctionUtils.Execute(function, parameters);
 
             Assert.Throws<Exception>((Func<string>)act);
@@ -38,7 +41,8 @@ public static class FunctionUtilsTests
         [TestMethod]
         public void ShouldThrowWhenParameterDoesNotExist()
         {
-            var parameters = new Dictionary<string, string> { { "value", "test" } };
+            var parameters = new Parameters(string.Empty);
+            parameters.Set("value", "test");
             var function = new Function { Name = "SUBSTR", Arguments = ["unknownValue", "0", "4"] };
             string act() => FunctionUtils.Execute(function, parameters);
 
@@ -57,7 +61,9 @@ public static class FunctionUtilsTests
         public void ShouldWork()
         {
             var function = new Function { Name = "CONCAT", Arguments = ["value1", "value2"] };
-            var parameters = new Dictionary<string, string> { { "value1", "value1" }, { "value2", "value2" } };
+            var parameters = new Parameters(string.Empty);
+            parameters.Set("value1", "value1");
+            parameters.Set("value2", "value2");
             var result = FunctionUtils.Execute(function, parameters);
 
             Assert.AreEqual("value1value2", result);
@@ -67,7 +73,9 @@ public static class FunctionUtilsTests
         public void ShouldThrowWhenParameterDoesNotExist()
         {
             var function = new Function { Name = "CONCAT", Arguments = ["value1", "value3"] };
-            var parameters = new Dictionary<string, string> { { "value1", "value1" }, { "value2", "value2" } };
+            var parameters = new Parameters(string.Empty);
+            parameters.Set("value1", "value1");
+            parameters.Set("value2", "value2");
             string act() => FunctionUtils.Execute(function, parameters);
 
             Assert.Throws<Exception>((Func<string>)act);
@@ -88,7 +96,8 @@ public static class FunctionUtilsTests
         public void ShouldWork(string value)
         {
             var function = new Function { Name = "LENGTH", Arguments = ["value"] };
-            var parameters = new Dictionary<string, string> { { "value", value } };
+            var parameters = new Parameters(string.Empty);
+            parameters.Set("value", value);
             var result = FunctionUtils.Execute(function, parameters);
 
             Assert.AreEqual(value.Length.ToString(), result);
@@ -98,7 +107,8 @@ public static class FunctionUtilsTests
         public void ShouldThrowWhenParameterDoesNotExist()
         {
             var function = new Function { Name = "LENGTH", Arguments = ["value"] };
-            var parameters = new Dictionary<string, string> { { "value1", "value1" } };
+            var parameters = new Parameters(string.Empty);
+            parameters.Set("value1", "value1");
             string act() => FunctionUtils.Execute(function, parameters);
 
             Assert.Throws<Exception>((Func<string>)act);
@@ -119,7 +129,8 @@ public static class FunctionUtilsTests
         public void ShouldWork(string value, string expected)
         {
             var function = new Function { Name = "URLENCODE", Arguments = ["value"] };
-            var parameters = new Dictionary<string, string> { { "value", value } };
+            var parameters = new Parameters(string.Empty);
+            parameters.Set("value", value);
             var result = FunctionUtils.Execute(function, parameters);
 
             Assert.AreEqual(expected, result);
@@ -129,7 +140,8 @@ public static class FunctionUtilsTests
         public void ShouldThrowWhenParameterDoesNotExist()
         {
             var function = new Function { Name = "URLENCODE", Arguments = ["value"] };
-            var parameters = new Dictionary<string, string> { { "value1", "value1" } };
+            var parameters = new Parameters(string.Empty);
+            parameters.Set("value1", "value1");
             string act() => FunctionUtils.Execute(function, parameters);
 
             Assert.Throws<Exception>((Func<string>)act);
@@ -150,7 +162,8 @@ public static class FunctionUtilsTests
         public void ShouldWork(string value, string expected)
         {
             var function = new Function { Name = "URNENCODE", Arguments = ["value"] };
-            var parameters = new Dictionary<string, string> { { "value", value } };
+            var parameters = new Parameters(string.Empty);
+            parameters.Set("value", value);
             var result = FunctionUtils.Execute(function, parameters);
 
             Assert.AreEqual(expected, result);
@@ -160,7 +173,8 @@ public static class FunctionUtilsTests
         public void ShouldThrowWhenParameterDoesNotExist()
         {
             var function = new Function { Name = "URNENCODE", Arguments = ["value"] };
-            var parameters = new Dictionary<string, string> { { "value1", "value1" } };
+            var parameters = new Parameters(string.Empty);
+            parameters.Set("value1", "value1");
             string act() => FunctionUtils.Execute(function, parameters);
 
             Assert.Throws<Exception>((Func<string>)act);
@@ -182,7 +196,8 @@ public static class FunctionUtilsTests
         public void ShouldWork(string value, string expected)
         {
             var function = new Function { Name = "URLDECODE", Arguments = ["value"] };
-            var parameters = new Dictionary<string, string> { { "value", value } };
+            var parameters = new Parameters(string.Empty);
+            parameters.Set("value", value);
             var result = FunctionUtils.Execute(function, parameters);
 
             Assert.AreEqual(expected, result);
@@ -192,7 +207,8 @@ public static class FunctionUtilsTests
         public void ShouldThrowWhenParameterDoesNotExist()
         {
             var function = new Function { Name = "URLDECODE", Arguments = ["value"] };
-            var parameters = new Dictionary<string, string> { { "value1", "value1" } };
+            var parameters = new Parameters(string.Empty);
+            parameters.Set("value1", "value1");
             string act() => FunctionUtils.Execute(function, parameters);
 
             Assert.Throws<Exception>((Func<string>)act);
@@ -214,7 +230,8 @@ public static class FunctionUtilsTests
         public void ShouldWork(string value, string expected)
         {
             var function = new Function { Name = "URNDECODE", Arguments = ["value"] };
-            var parameters = new Dictionary<string, string> { { "value", value } };
+            var parameters = new Parameters(string.Empty);
+            parameters.Set("value", value);
             var result = FunctionUtils.Execute(function, parameters);
 
             Assert.AreEqual(expected, result);
@@ -224,7 +241,8 @@ public static class FunctionUtilsTests
         public void ShouldThrowWhenParameterDoesNotExist()
         {
             var function = new Function { Name = "URNDECODE", Arguments = ["value"] };
-            var parameters = new Dictionary<string, string> { { "value1", "value1" } };
+            var parameters = new Parameters(string.Empty);
+            parameters.Set("value1", "value1");
             string act() => FunctionUtils.Execute(function, parameters);
 
             Assert.Throws<Exception>((Func<string>)act);
@@ -245,7 +263,8 @@ public static class FunctionUtilsTests
         public void ShouldWork(string value, string expected)
         {
             var function = new Function { Name = "GS1CHECKSUM", Arguments = ["value"] };
-            var parameters = new Dictionary<string, string> { { "value", value } };
+            var parameters = new Parameters(string.Empty);
+            parameters.Set("value", value);
             var result = FunctionUtils.Execute(function, parameters);
 
             Assert.AreEqual(expected, result);
@@ -255,7 +274,8 @@ public static class FunctionUtilsTests
         public void ShouldThrowWhenParameterDoesNotExist()
         {
             var function = new Function { Name = "GS1CHECKSUM", Arguments = ["value"] };
-            var parameters = new Dictionary<string, string> { { "value1", "value1" } };
+            var parameters = new Parameters(string.Empty);
+            parameters.Set("value1", "value1");
             string act() => FunctionUtils.Execute(function, parameters);
 
             Assert.Throws<Exception>((Func<string>)act);
@@ -276,7 +296,8 @@ public static class FunctionUtilsTests
         public void ShouldThrow(string name, string[] arguments)
         {
             var function = new Function { Name = name, Arguments = arguments };
-            var parameters = new Dictionary<string, string> { { "value", "test" } };
+            var parameters = new Parameters(string.Empty);
+            parameters.Set("value", "test");
             string act() => FunctionUtils.Execute(function, parameters);
 
             Assert.Throws<Exception>((Func<string>)act);
