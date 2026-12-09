@@ -20,8 +20,8 @@
     --link-bg: #151515;
     --border: #333;
     --surface: #0f0f10;
-    --text: #ededed;
-    --subtle: #aaa;
+    --text: #dedede;
+    --subtle: #535353;
     --primary: #7ab8ff;
 }
 
@@ -134,9 +134,9 @@ dl {
     grid-template-columns: 8rem auto;
     margin: 12px 10px;
     grid-auto-flow: row;
-    padding: 5px;
+    padding: 5px 10px;
     background: var(--link-bg);
-    border-radius: 5px;
+    border-radius: 3px;
     box-shadow: 1px 1px 7px 0px var(--subtle);
     transition: box-shadow ease-in-out .2s;
 }
