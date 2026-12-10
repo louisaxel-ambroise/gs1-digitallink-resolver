@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/HTTP Requests/">
+    <File Path="Doc/http-client.env.json" />
     <File Path="Doc/insights.http" />
     <File Path="Doc/registration.http" />
     <File Path="Doc/resolution.http" />

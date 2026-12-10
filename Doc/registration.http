@@ -1,6 +1,3 @@
-@baseUrl=https://id.goto.it.com
-@apiKey=b3c399a0d1ff8159c409bddb1de5ff66
-
 ### List registered anchors
 GET {{baseUrl}}/api/anchors
 Content-Type: application/json
