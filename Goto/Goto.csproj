@@ -5,15 +5,25 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Sqids" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
-    <ProjectReference Include="..\DigitalLinkToolkit\DigitalLinkToolkit.csproj" />
+	  <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+		  <PrivateAssets>all</PrivateAssets>
+		  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+	  </PackageReference>
+	  <PackageReference Include="Sqids" />
+	  <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+	  <ProjectReference Include="..\DigitalLinkToolkit\DigitalLinkToolkit.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <Content Update="wwwroot\**">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="registry.db">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 	
 </Project>

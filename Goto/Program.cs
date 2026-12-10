@@ -1,6 +1,7 @@
 using Goto;
 using Goto.Cli;
 using Goto.Services.Data;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 var builder = WebApplication
     .CreateBuilder(args)
@@ -9,15 +10,6 @@ var builder = WebApplication
     .RegisterDigitalLinkResolver();
 
 var app = builder.Build();
-
-if (builder.Environment.IsDevelopment() || args.Length == 1 && args[0].Equals("bootstrap", StringComparison.OrdinalIgnoreCase))
-{
-    using var scope = app.Services.CreateScope();
-    using var context = scope.ServiceProvider.GetRequiredService<Context>();
-    context.Database.EnsureCreated();
-
-    Console.WriteLine("Database initialized");
-}
 
 if (args.Length > 0 && args[0].Equals("apikey", StringComparison.OrdinalIgnoreCase))
 {
