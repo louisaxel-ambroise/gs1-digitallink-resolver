@@ -1,6 +1,3 @@
-@baseUrl=https://id.goto.it.com
-@apiKey=cd6ef0036f69172f628003b89801d24d
-
 ### List all insights - DigitalLink and number of resolutions
 GET {{baseUrl}}/api/insights
 X-Api-Key: {{apiKey}}

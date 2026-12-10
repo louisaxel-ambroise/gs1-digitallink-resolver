@@ -4,7 +4,7 @@ namespace DigitalLinkToolkit.Translation.Functions;
 
 public partial class FunctionUtils
 {
-    public static string Execute(Function function, Dictionary<string, string> parameters)
+    public static string Execute(Function function, Parameters parameters)
     {
         return function.Name switch
         {
@@ -19,7 +19,7 @@ public partial class FunctionUtils
         };
     }
 
-    private static string Substring(Dictionary<string, string> parameters, string[] arguments)
+    private static string Substring(Parameters parameters, string[] arguments)
     {
         if (!parameters.TryGetValue(arguments[0], out var parameter))
         {
@@ -43,19 +43,19 @@ public partial class FunctionUtils
         throw new Exception("Invalid number of arguments for SUBSTRING function.");
     }
 
-    private static string Concat(Dictionary<string, string> parameters, string[] arguments)
+    private static string Concat(Parameters parameters, string[] arguments)
     {
-        return string.Concat(arguments.Select(p => parameters[p]));
+        return string.Concat(arguments.Select(p => parameters.Get(p)));
     }
 
-    private static string Length(Dictionary<string, string> parameters, string[] arguments)
+    private static string Length(Parameters parameters, string[] arguments)
     {
-        return parameters[arguments[0]].Length.ToString();
+        return parameters.Get(arguments[0]).Length.ToString();
     }
 
-    public static string Checksum(Dictionary<string, string> parameters, string[] arguments)
+    public static string Checksum(Parameters parameters, string[] arguments)
     {
-        var value = parameters[arguments[0]];
+        var value = parameters.Get(arguments[0]);
         var weightedSum = 0;
 
         for (var i = 0; i < value.Length; i++)
@@ -69,17 +69,17 @@ public partial class FunctionUtils
         return $"{checkDigit % 10}";
     }
 
-    public static string UrlEncode(Dictionary<string, string> parameters, string[] arguments)
+    public static string UrlEncode(Parameters parameters, string[] arguments)
     {
-        return Uri.EscapeDataString(parameters[arguments[0]]);
+        return Uri.EscapeDataString(parameters.Get(arguments[0]));
     }
 
-    public static string UrlDecode(Dictionary<string, string> parameters, string[] arguments)
+    public static string UrlDecode(Parameters parameters, string[] arguments)
     {
-        return Uri.UnescapeDataString(parameters[arguments[0]]);
+        return Uri.UnescapeDataString(parameters.Get(arguments[0]));
     }
 
-    private static int ParseParameter(string value, Dictionary<string, string> parameters)
+    private static int ParseParameter(string value, Parameters parameters)
     {
         if (int.TryParse(value, out var intValue))
         {
@@ -87,7 +87,7 @@ public partial class FunctionUtils
         }
         else
         {
-            return int.Parse(parameters[value]);
+            return int.Parse(parameters.Get(value));
         }
     }
 }

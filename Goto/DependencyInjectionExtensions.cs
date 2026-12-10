@@ -1,7 +1,6 @@
 using DigitalLinkToolkit.Conversion;
 using DigitalLinkToolkit.Conversion.Validation;
 using DigitalLinkToolkit.Translation;
-using DigitalLinkToolkit.Translation.Model.EPCs;
 using Goto.Cli;
 using Goto.Infrastructure.Authentication;
 using Goto.Infrastructure.Results.Converters;
