@@ -95,7 +95,7 @@ internal sealed class GrammarFormatter(TableF tableF)
 
             foreach(var aidc in parameters.GetAidc())
             {
-                var row = tableF.Find(aidc.Key[5..]);
+                var row = tableF.Find(aidc.Key);
 
                 if (row is not null)
                 {
