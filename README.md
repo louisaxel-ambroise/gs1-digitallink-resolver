@@ -12,17 +12,20 @@ This project provides a standards-compliant resolver that parses GS1 Digital Lin
 
 ## Installation
 
-Simply run the command `dotnet run --project ./Goto --urls=https://*:7111` to start the resolver on the port 7111.
+The resolver can be setup in seconds by running these 4 commands:
 
-To be able to register anchors, API keys must be first configured using the CLI, for example `dotnet run --project ./Goto apikey create {name} {companyPrefix}`. The key secret will be displayed in the console.
-
-More details can be found on the wiki. 
+```
+git clone -b main https://github.com/louisaxel-ambroise/gs1-digitallink-resolver && cd gs1-digitallink-resolver
+dotnet ef database update --configuration=release --project ./Goto/
+dotnet run --configuration=release --no-build --project ./Goto/ -- apikey create YourKey * cd6ef0036f69172f628003b89801d24d
+dotnet run --configuration=release --no-build --project ./Goto --urls=https://*:7111
+```
 
 ## Live demo
 
 The resolver is deployed at the URL https://id.goto.it.com/
 
-There is an active API Key for the company prefix 5414196: `cd6ef0036f69172f628003b89801d24d`
+There is an active API Key for any company prefix (*): `b3c399a0d1ff8159c409bddb1de5ff66`
 
 It's free to use for testing, so don't hesitate to give it a try!
 
@@ -91,20 +94,10 @@ curl -X GET "https://id.goto.it.com/api/insights/01/09506000134352?days=1" -H "C
 
 The days parameter restricts the number of days returned by the endpoint. The default value is 1 and maximum is 365 (1 year)
 
-## Contributing
-
-Contributions are welcome!
-
-1. Fork the repository
-2. Create a feature branch
-3. Add tests for any changes
-4. Submit a pull request
-
-Or feel free to open an issue if you notice anything wrong or require a new functionality
-
 ## Authors
 
-External contributions on this EPCIS repository are welcome from anyone.
+External contributions on this EPCIS repository are welcome from anyone. You can also open new issues if you encounter any bug or require new functionalities. We'll gladly try to cover your needs if it add value to the project!
+
 This project was created an is primarily maintained by [Louis-Axel Ambroise](https://github.com/louisaxel-ambroise).
 
 ## License
