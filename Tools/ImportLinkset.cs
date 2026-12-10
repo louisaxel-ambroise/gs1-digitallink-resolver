@@ -33,7 +33,7 @@ static async Task<string> EnsureAnchorExists(HttpClient client, DigitalLink digi
 
     return jsonResponse!.RootElement.GetProperty("anchors").EnumerateArray()
         .First(a => a.GetProperty("prefix").GetString() == digitalLink.ToString())
-        .GetProperty("id").GetString();
+        .GetProperty("id").GetString() ?? string.Empty;
 }
 
 static async Task ProcessAnchorAsync(string gotoResolverUrl, string apiKey, JsonElement anchorElement, DigitalLinkConverter converter)
@@ -85,8 +85,8 @@ static async Task ProcessAnchorAsync(string gotoResolverUrl, string apiKey, Json
     }
 }
 
-CompanyPrefix.Initialize("Files/gcpprefixformatlist.xml");
-ApplicationIdentifiers.Initialize("Files/ApplicationIdentifiers.json", new() { PropertyNameCaseInsensitive = true });
+var companyPrefixes = CompanyPrefix.Initialize("../Goto/wwwroot/gcpprefixformatlist.xml");
+var applicationIdentifiers = ApplicationIdentifiers.Initialize("../Goto/wwwroot/ApplicationIdentifiers.json", new() { PropertyNameCaseInsensitive = true });
 
 if(args.Length < 3)
 {
@@ -94,7 +94,7 @@ if(args.Length < 3)
     return;
 }
 
-var converter = new DigitalLinkConverter(ApplicationIdentifiers.Shared, new([], []));
+var converter = new DigitalLinkConverter(applicationIdentifiers, companyPrefixes, new([], new([]), new([])));
 var url = args[1];
 var responseBody = string.Empty;
 

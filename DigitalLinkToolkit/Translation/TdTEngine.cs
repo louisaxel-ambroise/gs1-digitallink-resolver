@@ -3,7 +3,7 @@ using DigitalLinkToolkit.Translation.Model.EPCs;
 using System.Data;
 using System.Text;
 using System.Text.Json;
-using OptionProcessor = (DigitalLinkToolkit.Translation.Model.EPCs.Option Option, string PreProcessedInput, System.Text.RegularExpressions.Match Match);
+using System.Text.RegularExpressions;
 
 namespace DigitalLinkToolkit.Translation;
 
@@ -87,7 +87,6 @@ public sealed class TdTEngine(List<Scheme> schemes, TableF tableF, TableK tableK
         return _formatter.Format(outputOption, parameters); // 8. Use the grammar string and substitutions from the associative array to build the output value
     }
 
-
     private static Option FindOutputOption(OptionProcessor inputOption, LevelType outputFormat)
     {
         var level = inputOption.Option.Level.Scheme.Levels.Single(l => l.Type == outputFormat);
@@ -95,7 +94,7 @@ public sealed class TdTEngine(List<Scheme> schemes, TableF tableF, TableK tableK
         return level.Options.Single(o => o.OptionKey == inputOption.Option.OptionKey);
     }
 
-    private static void ApplyRule(Dictionary<string, string> parameters, Model.EPCs.Rule rule)
+    private static void ApplyRule(Parameters parameters, Model.EPCs.Rule rule)
     {
         var result = FunctionUtils.Execute(rule.Function, parameters);
 
@@ -125,10 +124,10 @@ public sealed class TdTEngine(List<Scheme> schemes, TableF tableF, TableK tableK
             }
         }
 
-        parameters[rule.NewFieldName] = result;
+        parameters.Set(rule.NewFieldName, result);
     }
 
-    private void ExtractFieldValues(Dictionary<string, string> parameters, OptionProcessor option)
+    private void ExtractFieldValues(Parameters parameters, OptionProcessor option)
     {
         var groups = option.Match.Groups;
 
@@ -153,10 +152,10 @@ public sealed class TdTEngine(List<Scheme> schemes, TableF tableF, TableK tableK
                 throw new Exception($"Invalid value. Expected maximum of {field.DecimalMaximum}");
             }
 
-            parameters.Add(field.Name, value);
+            parameters.Set(field.Name, value);
         }
 
-        if (option.Option.Level.Type == LevelType.Binary)
+        if (option.Option.Level.Type is LevelType.Binary)
         {
             var remaining = option.PreProcessedInput[option.Match.Length..];
             var bitstream = new Bitstream(remaining);
@@ -165,40 +164,40 @@ public sealed class TdTEngine(List<Scheme> schemes, TableF tableF, TableK tableK
             {
                 foreach (var encodedAI in option.Option.EncodedAIs)
                 {
-                    parameters.Add(encodedAI.Name, ParseEncodedAI(encodedAI, bitstream));
+                    parameters.Set(encodedAI.Name, ParseEncodedAI(encodedAI, bitstream));
                 }
             }
             if (parameters.TryGetValue("dataToggle", out var dataToggle) && dataToggle == "1")
             {
                 while (TryParseAIDCData(bitstream, out var additionalData))
                 {
-                    parameters.Add("aidc+" + additionalData.Code, additionalData.Value);
+                    parameters.SetAidc(additionalData.Code, additionalData.Value);
                 }
             }
         }
-        else if (option.Option.Level.Type == LevelType.Gs1_Digital_Link)
+        else if (option.Option.Level.Type is LevelType.Gs1_Digital_Link)
         {
             var data = option.PreProcessedInput.IndexOf('?') > 0 ? option.PreProcessedInput.Split('?', 2).Last() : "";
 
             foreach (var kv in data.Split('&', StringSplitOptions.RemoveEmptyEntries).Select(p => p.Split('=', 2)))
             {
-                parameters.Add("aidc+" + kv[0], kv.Length > 1 ? kv[1] : string.Empty);
+                parameters.SetAidc(kv[0], kv.Length > 1 ? kv[1] : string.Empty);
             }
         }
-        else if (option.Option.Level.Type == LevelType.Gs1_AI_Json)
+        else if (option.Option.Level.Type is LevelType.Gs1_AI_Json)
         {
             var data = JsonSerializer.Deserialize<Dictionary<string, string>>(option.PreProcessedInput) ?? [];
 
             foreach (var kv in data)
             {
-                parameters.Add("aidc+" + kv.Key, kv.Value);
+                parameters.SetAidc(kv.Key, kv.Value);
             }
         }
     }
 
     private static bool TryPreProcessInput(InputValue input, Option option, out string result)
     {
-        if (option.Level.Type == LevelType.Gs1_Digital_Link)
+        if (option.Level.Type is LevelType.Gs1_Digital_Link)
         {
             var parts = input.ParseUrl(out var pathStart);
             var path = new StringBuilder(input.Value[..pathStart]);
@@ -239,7 +238,7 @@ public sealed class TdTEngine(List<Scheme> schemes, TableF tableF, TableK tableK
 
             return true;
         }
-        else if (option.Level.Type == LevelType.Gs1_AI_Json && option.AISequence.Count > 0)
+        else if (option.Level.Type is LevelType.Gs1_AI_Json && option.AISequence.Count > 0)
         {
             var json = input.ParseJson();
             var resultJson = new Dictionary<string, string>();
@@ -342,31 +341,32 @@ public sealed class TdTEngine(List<Scheme> schemes, TableF tableF, TableK tableK
         return parsedValue;
     }
 
-    private static Dictionary<string, string> ParseParameterList(string parameterList)
+    private static Parameters ParseParameterList(string parameterList)
     {
-        var parameters = parameterList.Split(';', StringSplitOptions.RemoveEmptyEntries);
-
-        return parameters.Select(p => p.Split('=', 2)).ToDictionary(kv => kv[0], kv => kv.Length > 1 ? kv[1] : string.Empty);
+        return new(';' + parameterList);
     }
 
-    private IEnumerable<Level> FindCandidateSchemes(string input, Dictionary<string, string> parameters)
+    private IEnumerable<Level> FindCandidateSchemes(string input, Parameters parameters)
     {
-        return schemes.SelectMany(candidate =>
+        foreach(var scheme in schemes)
         {
-            var levels = candidate.Levels.Where(l => input.StartsWith(l.PrefixMatch) && l.RequiredParsingParameters.All(parameters.ContainsKey));
-
-            return levels;
-        });
+            foreach(var level in scheme.Levels)
+            {
+                if(input.StartsWith(level.PrefixMatch) && level.RequiredParsingParameters.All(parameters.ContainsKey))
+                {
+                    yield return level;
+                }
+            }
+        }
     }
 
-    private static OptionProcessor FindInputOption(string input, IEnumerable<Level> levels, Dictionary<string, string> parameters)
+    private static OptionProcessor FindInputOption(string input, IEnumerable<Level> levels, Parameters parameters)
     {
+        string? optionKey;
         var inputValue = new InputValue(input);
 
-        foreach(var candidate in levels)
+        foreach (var candidate in levels)
         {
-            string? optionKey;
-
             if (candidate.Scheme.OptionKey is null or "1" or "dateType")
             {
                 optionKey = null;
@@ -378,13 +378,13 @@ public sealed class TdTEngine(List<Scheme> schemes, TableF tableF, TableK tableK
 
             foreach (var option in candidate.Options)
             {
-                if (MatchesOptionKey(option, optionKey) && TryPreProcessInput(inputValue, option, out var preProcessedInput))
+                if ((optionKey is null || option.OptionKey == optionKey) && TryPreProcessInput(inputValue, option, out var preProcessedInput))
                 {
                     var match = option.Pattern.Match(preProcessedInput);
 
                     if(match.Success)
                     {
-                        return (option, preProcessedInput, match);
+                        return new() {Option = option, PreProcessedInput = preProcessedInput, Match = match};
                     }
                 }
             }
@@ -393,63 +393,46 @@ public sealed class TdTEngine(List<Scheme> schemes, TableF tableF, TableK tableK
         throw new Exception("No matching option found");
     }
 
-    private static bool MatchesOptionKey(Option option, string? optionKey)
+    private readonly struct OptionProcessor
     {
-        return optionKey is null || option.OptionKey == optionKey;
+        public Option Option { get; init; }
+        public string PreProcessedInput { get; init; }
+        public Match Match { get; init; }
     }
 
-    private static string[] ParseUrl(string url, out int pathStart)
+    private sealed class InputValue(string value)
     {
-        pathStart = url.IndexOf('/', 8) - 1; // 8 = LEN(https://)
-        var queryStart = url.IndexOf('?', pathStart);
-        var parts = default(IEnumerable<string>);
+        public string Value => value;
+        private Dictionary<string, string>? _json;
+        private int? _pathStart;
+        private string[]? _parts;
 
-        if(queryStart > 0)
+        internal IDictionary<string, string> ParseJson()
         {
-            parts = url[(pathStart+1)..queryStart].Split('/', StringSplitOptions.RemoveEmptyEntries)
-                .Union(url[(queryStart+1)..].Split('&').SelectMany(s => s.Split('=')));
+            _json ??= JsonSerializer.Deserialize<Dictionary<string, string>>(value) ?? [];
+
+            return _json;
         }
-        else
+
+        internal string[] ParseUrl(out int pathStart)
         {
-            parts = url[(pathStart + 1)..].Split('/', StringSplitOptions.RemoveEmptyEntries);
-        }
-
-        return [.. parts];
-    }
-}
-
-internal sealed class InputValue(string value)
-{
-    public string Value => value;
-    private Dictionary<string, string>? _json;
-    private int? _pathStart;
-    private string[]? _parts;
-
-    internal IDictionary<string, string> ParseJson()
-    {
-        _json ??= JsonSerializer.Deserialize<Dictionary<string, string>>(value) ?? [];
-
-        return _json ?? [];
-    }
-
-    internal string[] ParseUrl(out int pathStart)
-    {
-        if(_pathStart is null && _parts is null)
-        {
-            _pathStart = value.IndexOf('/', 8) - 1; // 8 = LEN(https://)
-            var queryStart = value.IndexOf('?', _pathStart ?? -1);
-            
-            if (queryStart > 0)
+            if (_pathStart is null && _parts is null)
             {
-                _parts = [.. value[((_pathStart ?? -1) + 1)..queryStart].Split('/', StringSplitOptions.RemoveEmptyEntries).Union(value[(queryStart + 1)..].Split('&', '='))];
-            }
-            else
-            {
-                _parts = value[((_pathStart ?? -1) + 1)..].Split('/', StringSplitOptions.RemoveEmptyEntries);
-            }
-        }
+                _pathStart = value.IndexOf('/', 8) - 1; // 8 = LEN(https://)
+                var queryStart = value.IndexOf('?', _pathStart ?? -1);
 
-        pathStart = _pathStart ?? -1;
-        return _parts ?? [];
+                if (queryStart > 0)
+                {
+                    _parts = [.. value[((_pathStart ?? -1) + 1)..queryStart].Split('/', StringSplitOptions.RemoveEmptyEntries).Union(value[(queryStart + 1)..].Split('&', '='))];
+                }
+                else
+                {
+                    _parts = value[((_pathStart ?? -1) + 1)..].Split('/', StringSplitOptions.RemoveEmptyEntries);
+                }
+            }
+
+            pathStart = _pathStart ?? -1;
+            return _parts ?? [];
+        }
     }
 }

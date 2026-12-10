@@ -7,7 +7,7 @@ namespace DigitalLinkToolkit.Translation;
 
 internal sealed class GrammarFormatter(TableF tableF)
 {
-    internal string Format(Option option, Dictionary<string, string> parameters)
+    internal string Format(Option option, Parameters parameters)
     {
         var qualifiers = GetQualifiers(option.Level);
 
@@ -38,7 +38,7 @@ internal sealed class GrammarFormatter(TableF tableF)
                     {
                         while (qualifiers.Count > 0 && qualifiers.TryDequeue(out var qualifier) && qualifier != literal.Trim('/').ToString())
                         {
-                            if (parameters.TryGetValue("aidc+" + qualifier, out var value))
+                            if (parameters.TryGetAidc(qualifier, out var value))
                             {
                                 builder.Append('/').Append(qualifier).Append('/').Append(value);
                             }
@@ -74,7 +74,7 @@ internal sealed class GrammarFormatter(TableF tableF)
 
     private static Queue<string> GetQualifiers(Level level)
     {
-        if(level.Type == LevelType.Gs1_Digital_Link)
+        if(level.Type is LevelType.Gs1_Digital_Link)
         {
             return new(level.DigitalLinkToolkitKeyQualifiers);
         }
@@ -82,24 +82,24 @@ internal sealed class GrammarFormatter(TableF tableF)
         return new();
     }
 
-    private void FormatValue(StringBuilder builder, Option option, Dictionary<string, string> parameters, string key)
+    private void FormatValue(StringBuilder builder, Option option, Parameters parameters, string key)
     {
         var field = option.Fields.SingleOrDefault(f => f.Name == key);
 
-        if (key == "encodedAI" && option.EncodedAIs.Count > 0)
+        if (key is "encodedAI" && option.EncodedAIs.Count > 0)
         {
             foreach (var encodedAI in option.EncodedAIs)
             {
                 builder.Append(Format(encodedAI, parameters));
             }
 
-            foreach(var aidc in parameters.Where(kv => kv.Key.StartsWith("aidc+")))
+            foreach(var aidc in parameters.GetAidc())
             {
-                var row = tableF.Find(aidc.Key[5..]);
+                var row = tableF.Find(aidc.Key);
 
                 if (row is not null)
                 {
-                    builder.Append(string.Concat(aidc.Key[5..].Select(c => Convert.ToString(c-'0', 2).PadLeft(4, '0'))));
+                    builder.Append(string.Concat(aidc.Key.Select(c => Convert.ToString(c-'0', 2).PadLeft(4, '0'))));
                     builder.Append(TagDataStandardFunctions.Format(row, aidc.Value));
                 }
             }
@@ -108,16 +108,17 @@ internal sealed class GrammarFormatter(TableF tableF)
         {
             throw new Exception($"No parameter with name {key} was found");
         }
+        else if(field is null)
+        {
+            builder.Append(value);
+        }
         else
         {
-            var formattedValue = field is null
-                ? value
-                : Format(field, value);
-            builder.Append(formattedValue);
+            builder.Append(Format(field, value));
         }
     }
 
-    private string Format(EncodedAI encodedAI, Dictionary<string, string> parameters)
+    private string Format(EncodedAI encodedAI, Parameters parameters)
     {
         if (!parameters.TryGetValue(encodedAI.Name, out var value))
         {
@@ -139,7 +140,8 @@ internal sealed class GrammarFormatter(TableF tableF)
         {
             string formatted = field.BitLength switch
             {
-                < 64 => Convert.ToString(Convert.ToInt64(value), 2),
+                < 32 => Convert.ToString(Convert.ToInt32(value), 2),
+                >= 32 and < 64 => Convert.ToString(Convert.ToInt64(value), 2),
                 >= 64 => BigIntegerToBinaryString(value),
                 _ => throw new InvalidOperationException("Value is not a valid number")
             };
@@ -159,7 +161,7 @@ internal sealed class GrammarFormatter(TableF tableF)
 
     static string BigIntegerToBinaryString(string value)
     {
-        if(string.IsNullOrEmpty(value) || value.All(v => v == '0'))
+        if(value.Length is 0 || string.IsNullOrEmpty(value) || value.All(v => v == '0'))
             return "0";
 
         var parsed = BigInteger.Parse(value);
