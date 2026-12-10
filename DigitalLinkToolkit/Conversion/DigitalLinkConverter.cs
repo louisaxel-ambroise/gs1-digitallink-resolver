@@ -167,7 +167,7 @@ public sealed class DigitalLinkConverter(ApplicationIdentifiers identifiers, Com
         try
         {
             var ais = new List<string>();
-            var current = Convert.ToByte(binaryStream.Current.ToString(), 2);
+            var current = Convert.ToByte(binaryStream.Current, 2);
             var code = current.ToString("X2");
 
             if (code[0] == 'F')
@@ -194,7 +194,7 @@ public sealed class DigitalLinkConverter(ApplicationIdentifiers identifiers, Com
                 for (var i = 2; i < length; i++)
                 {
                     binaryStream.Buffer(4);
-                    var remain = Convert.ToByte(binaryStream.Current.ToString(), 2);
+                    var remain = Convert.ToByte(binaryStream.Current, 2);
 
                     code += remain.ToNumericString();
                 }
@@ -214,9 +214,9 @@ public sealed class DigitalLinkConverter(ApplicationIdentifiers identifiers, Com
 
     private static void ParseNonGS1KeyValuePairs(Bitstream binaryStream, DigitalLinkBuilder builder)
     {
-        var current = binaryStream.Current[4..].ToString();
+        var current = binaryStream.Current[4..];
         binaryStream.Buffer(3);
-        current += binaryStream.Current.ToString();
+        current += binaryStream.Current;
 
         var keyLength = Convert.ToInt32(current, 2);
         var keyEncoding = Encodings.Values[3];
@@ -224,7 +224,7 @@ public sealed class DigitalLinkConverter(ApplicationIdentifiers identifiers, Com
 
         var valueEncoding = GetEncoding(Charset.Alpha, binaryStream);
         binaryStream.Buffer(7);
-        var valueLength = Convert.ToInt32(binaryStream.Current.ToString(), 2);
+        var valueLength = Convert.ToInt32(binaryStream.Current, 2);
         var value = valueEncoding.Read(valueLength, binaryStream);
 
         builder.RegisterQueryString(key, value);
@@ -263,7 +263,7 @@ public sealed class DigitalLinkConverter(ApplicationIdentifiers identifiers, Com
             var lengthBits = (int)Math.Ceiling(Math.Log(component.Length) / Math.Log(2));
             stream.Buffer(lengthBits);
 
-            return Convert.ToInt32(stream.Current.ToString(), 2);
+            return Convert.ToInt32(stream.Current, 2);
         }
     }
 
@@ -272,7 +272,7 @@ public sealed class DigitalLinkConverter(ApplicationIdentifiers identifiers, Com
         static Encodings GetCharsetFromBuffer(Bitstream stream)
         {
             stream.Buffer(3);
-            var encodingIndex = Convert.ToInt32(stream.Current.ToString(), 2);
+            var encodingIndex = Convert.ToInt32(stream.Current, 2);
 
             return Encodings.Values.ElementAt(encodingIndex);
         }
