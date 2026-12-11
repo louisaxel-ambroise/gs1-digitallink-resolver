@@ -39,9 +39,6 @@ internal sealed class ResolverApplication : WebApplicationFactory<Program>
         using var scope = Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<Context>();
         await context.Database.MigrateAsync();
-
-        var now = DateTimeOffset.UtcNow;
-        context.AddRange(Key(ApiKey, "5414195", now.AddDays(-1), now.AddDays(1)));
         await context.SaveChangesAsync();
     }
 
@@ -61,5 +58,15 @@ internal sealed class ResolverApplication : WebApplicationFactory<Program>
         File.Delete(DatabasePath);
         File.Delete(DatabasePath + "-wal");
         File.Delete(DatabasePath + "-shm");
+    }
+
+    internal async Task SeedAsync()
+    {
+        using var scope = Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<Context>();
+        var now = DateTimeOffset.UtcNow;
+        context.AddRange(Key(ApiKey, "5414195", now.AddDays(-1), now.AddDays(1)));
+
+        await context.SaveChangesAsync();
     }
 }

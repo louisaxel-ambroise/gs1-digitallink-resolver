@@ -12,6 +12,7 @@ public abstract class HttpIntegrationTest
         Client = Application.CreateApiClient(Application.ApiKey);
 
         await Application.InitializeAsync();
+        await Application.SeedAsync();
     }
 
     [TestCleanup]
