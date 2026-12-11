@@ -1,7 +1,5 @@
-using Goto;
+﻿using Goto;
 using Goto.Cli;
-using Goto.Services.Data;
-using Microsoft.EntityFrameworkCore.Migrations;
 
 var builder = WebApplication
     .CreateBuilder(args)

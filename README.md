@@ -49,7 +49,7 @@ The registration of links for a DigitalLink is made in 2 steps:
 Registeration of an Anchor:
 
 ```sh
-curl -X POST "https://id.goto.it.com/api/anchor" -H "Content-Type: application/json" -H "X-Api-Key: {your_api_key}" -d '{
+curl -X POST "https://id.goto.it.com/api/anchors" -H "Content-Type: application/json" -H "X-Api-Key: {your_api_key}" -d '{
   "prefix": "/01/09506000134352",
   "description": {
 	"en": "My product description",
@@ -60,9 +60,11 @@ curl -X POST "https://id.goto.it.com/api/anchor" -H "Content-Type: application/j
 
 Add a link to an anchor:
 
+Obtain the anchor ID from the authenticated `GET /api/anchors` response after registration.
+
 ```sh
-curl -X POST "https://id.goto.it.com/api/anchor/GMfbpDWLzl" -H "Content-Type: application/json" -H "X-Api-Key: {your_api_key}" -d '{
-  "linkType": "gs1:pip",
+curl -X POST "https://id.goto.it.com/api/anchors/{anchor_id}/links" -H "Content-Type: application/json" -H "X-Api-Key: {your_api_key}" -d '{
+  "type": "gs1:pip",
   "redirectUrl": "https://goto.it.com/en/{01}",
   "title": "My product information page",
   "languages": [ "en" ],
@@ -84,15 +86,40 @@ curl -X GET "https://id.goto.it.com/01/09506000134352" -H "Content-Type: applica
 
 The API supports the `linkType` parameter to redirect to the appropriate redirection, and matches the Accept-Language header based on best effort.
 
+Default and uniquely matched link-type resolutions return HTTP 307. Ambiguous link-type resolutions return HTTP 300. Request `?linkType=linkset`, `?linkType=all`, or `Accept: application/linkset+json` for the linkset JSON representation.
+
+To resolve links at a historical instant, supply `X-Request-Date` with an ISO 8601 date/time and timezone. Link validity includes both the start and end instants. Malformed dates and dates in the future return HTTP 400; omitting the header uses the current request time. Deactivation retains earlier link history.
+
+Use `X-Request-Tracking: bypass` or `X-Request-Tracking: notrack` to suppress insights for a resolution request.
+
 ### Get insights for a DigitalLink
 
-Each call to the resolve endpoint is recorded and can be retrieved usign this endpoint
+Tracked resolutions are recorded asynchronously. Use an API key to retrieve summaries from `GET /api/insights` or details for a canonical, uncompressed DigitalLink:
 
 ```sh
-curl -X GET "https://id.goto.it.com/api/insights/01/09506000134352?days=1" -H "Content-Type: application/json"
+curl -X GET "https://id.goto.it.com/api/insights/01/09506000134352" -H "Accept: application/json" -H "X-Api-Key: {your_api_key}"
 ```
 
-The days parameter restricts the number of days returned by the endpoint. The default value is 1 and maximum is 365 (1 year)
+Details include the original request URL, response status, link count, request headers, historical request date, and actual recording date. Classified insights are scoped to the API key's company prefix; wildcard keys can view all prefixes. Unclassified records are currently visible to all authenticated prefixes. There is no `days` query filter.
+
+## Integration testing
+
+`Goto.IntegrationTests` runs the real HTTP application in process using `WebApplicationFactory`, production DigitalLinkToolkit definitions, SQLite migrations, API-key authentication, and the background insights consumer. Every test gets its own temporary database and test-only keys; no developer database, live resolver, or redirect destination is contacted.
+
+The suite covers:
+- Registration, updates, deactivation, persistence, authentication, tenant isolation, and invalid requests.
+- Default/link-type/linkset resolution, HTTP headers and JSON contracts, language/media preferences, and qualifier fallback.
+- Fixed uncompressed, partially/fully compressed, and legacy `eh`/`ex` vectors, plus invalid AIs and malformed compression.
+- Historical validity boundaries, timezone equivalence, request-clock isolation, scheduled starts, and retained history.
+- Asynchronous insights counts/details, canonical grouping, tenant isolation, and both tracking-bypass headers.
+
+Run it in Visual Studio Test Explorer or from the repository root with the .NET SDK matching `Directory.Build.props`:
+
+```powershell
+dotnet test .\Goto.IntegrationTests\Goto.IntegrationTests.csproj
+```
+
+The project is included in `Goto.Resolver.slnx`, so the existing solution-level CI test command discovers it. Tests run in parallel with isolated hosts/databases; insight assertions poll for persisted records with a bounded deadline rather than sleeping for a fixed duration.
 
 ## Authors
 

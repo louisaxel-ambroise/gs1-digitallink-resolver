@@ -11,7 +11,7 @@ public sealed class TransactionalControllerAttribute : ControllerAttribute, IAct
 
     public void OnActionExecuted(ActionExecutedContext context)
     {
-        if (WriteMethods.Contains(context.HttpContext.Request.Method))
+        if (context.Exception is null && WriteMethods.Contains(context.HttpContext.Request.Method))
         {
             var databaseContext = context.HttpContext.RequestServices.GetRequiredService<Context>();
 
