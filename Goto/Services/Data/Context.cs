@@ -1,6 +1,7 @@
 ﻿using DigitalLinkToolkit.Conversion.Model;
 using Goto.Services.Data.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using System.Security.Claims;
 using System.Text.Json;
@@ -50,6 +51,7 @@ public sealed class Context(DbContextOptions<Context> options, Clock clock) : Db
 
     protected override void OnConfiguring(DbContextOptionsBuilder options)
     {
+        options.ConfigureWarnings(warnings => warnings.Ignore(RelationalEventId.PendingModelChangesWarning));
         options.UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking);
     }
 
