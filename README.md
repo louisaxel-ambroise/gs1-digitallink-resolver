@@ -49,7 +49,7 @@ The registration of links for a DigitalLink is made in 2 steps:
 Registeration of an Anchor:
 
 ```sh
-curl -X POST "https://id.goto.it.com/api/anchor" -H "Content-Type: application/json" -H "X-Api-Key: {your_api_key}" -d '{
+curl -X POST "https://id.goto.it.com/api/anchors" -H "Content-Type: application/json" -H "X-Api-Key: {your_api_key}" -d '{
   "prefix": "/01/09506000134352",
   "description": {
 	"en": "My product description",
@@ -61,8 +61,8 @@ curl -X POST "https://id.goto.it.com/api/anchor" -H "Content-Type: application/j
 Add a link to an anchor:
 
 ```sh
-curl -X POST "https://id.goto.it.com/api/anchor/GMfbpDWLzl" -H "Content-Type: application/json" -H "X-Api-Key: {your_api_key}" -d '{
-  "linkType": "gs1:pip",
+curl -X POST "https://id.goto.it.com/api/anchors/{anchor_id}/links" -H "Content-Type: application/json" -H "X-Api-Key: {your_api_key}" -d '{
+  "type": "gs1:pip",
   "redirectUrl": "https://goto.it.com/en/{01}",
   "title": "My product information page",
   "languages": [ "en" ],
@@ -89,10 +89,9 @@ The API supports the `linkType` parameter to redirect to the appropriate redirec
 Each call to the resolve endpoint is recorded and can be retrieved usign this endpoint
 
 ```sh
-curl -X GET "https://id.goto.it.com/api/insights/01/09506000134352?days=1" -H "Content-Type: application/json"
+curl -X GET "https://id.goto.it.com/api/insights/01/09506000134352" -H "Accept: application/json"
 ```
 
-The days parameter restricts the number of days returned by the endpoint. The default value is 1 and maximum is 365 (1 year)
 
 ## Authors
 
