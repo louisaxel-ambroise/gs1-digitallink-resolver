@@ -14,7 +14,6 @@ internal sealed class ResolverApplication : WebApplicationFactory<Program>
     private readonly string _executionId = Guid.NewGuid().ToString();
 
     public string DatabasePath => Path.Combine(Path.GetTempPath(), $"goto-integration-{_executionId}.db");
-    public string ApiKey => _executionId;
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -22,7 +21,7 @@ internal sealed class ResolverApplication : WebApplicationFactory<Program>
         builder.UseSetting("ConnectionStrings:Sqlite", $"Data Source={DatabasePath};Pooling=False");
     }
 
-    internal HttpClient CreateApiClient(string? apiKey)
+    internal HttpClient CreateApiClient()
     {
         var client = CreateClient(new WebApplicationFactoryClientOptions
         {
@@ -42,15 +41,6 @@ internal sealed class ResolverApplication : WebApplicationFactory<Program>
         await context.SaveChangesAsync();
     }
 
-    private static ApiKey Key(string key, string prefix, DateTimeOffset from, DateTimeOffset until) => new()
-    {
-        Name = $"integration-{prefix}-{from:dd-MM-yy_HH-mm}",
-        Secret = Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(key))),
-        CompanyPrefix = prefix,
-        BeginValidityDate = from,
-        EndValidityDate = until
-    };
-
     public override async ValueTask DisposeAsync()
     {
         await base.DisposeAsync();
@@ -60,13 +50,60 @@ internal sealed class ResolverApplication : WebApplicationFactory<Program>
         File.Delete(DatabasePath + "-shm");
     }
 
-    internal async Task SeedAsync()
+    internal async Task SeedAsync(params object[] data)
     {
         using var scope = Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<Context>();
         var now = DateTimeOffset.UtcNow;
-        context.AddRange(Key(ApiKey, "5414195", now.AddDays(-1), now.AddDays(1)));
+        context.AddRange(data);
 
         await context.SaveChangesAsync();
+    }
+}
+
+public class TestData
+{
+    public static ApiKey Key(string key, string prefix, DateTimeOffset from, DateTimeOffset until) => new()
+    {
+        Name = $"integration-{prefix}-{from:dd-MM-yy_HH-mm}",
+        Secret = Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(key))),
+        CompanyPrefix = prefix,
+        BeginValidityDate = from,
+        EndValidityDate = until
+    };
+
+    internal static Insight Insight(string digitalLink, string prefix, DateTimeOffset recordDate) => new()
+    {
+        Accept = "text/html",
+        AcceptLanguage = "en-GB",
+        CompanyPrefix = prefix,
+        DigitalLink = digitalLink,
+        LinkCount = 2,
+        RecordDate = recordDate,
+        RequestDate = DateTimeOffset.UtcNow,
+        Url = "https://test.goto.it.com/" + digitalLink,
+        StatusCode = 303
+    };
+
+    internal static Anchor Anchor(string prefix, string companyPrefix, string linkType, DateTimeOffset activeFrom)
+    {
+        return new Anchor
+        {
+            CompanyPrefix = companyPrefix,
+            Description = new L10nText(new() { { "fr", "Test product" } }),
+            Prefix = prefix,
+            Links = [ new AnchorLink() 
+                {
+                    ActiveFrom = activeFrom,
+                    ActiveUntil = DateTimeOffset.MaxValue,
+                    Language = new("en"),
+                    LinkType = new(linkType),
+                    MediaType = new("text/html"),
+                    RedirectUrl = "https://test.com/{01}",
+                    Title = "Test",
+                    IsDefault = true
+                }
+            ]
+        };
     }
 }
