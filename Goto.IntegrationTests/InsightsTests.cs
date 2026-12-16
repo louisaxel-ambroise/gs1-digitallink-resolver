@@ -44,7 +44,7 @@ public sealed class InsightsTests : HttpIntegrationTest
     {
         Client.DefaultRequestHeaders.Add("X-Api-Key", ApiKey);
      
-        var result = await Client.GetAsync("api/insights/01/05414196535263", CancellationToken.None);
+        var result = await Client.GetAsync("api/insights/01/05414195535264", CancellationToken.None);
         var content = await result.Content.ReadFromJsonAsync<InsightSummaryResult>(CancellationToken.None);
 
         Assert.IsNotNull(content);

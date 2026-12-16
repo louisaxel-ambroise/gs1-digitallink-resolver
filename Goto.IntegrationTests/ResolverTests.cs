@@ -58,7 +58,7 @@ public static class ResolverTests
         [TestMethod]
         public async Task ShouldReturnNotFoundWhenNoConfigure()
         {
-            var result = await Client.GetAsync("/01/05414196535263", CancellationToken.None);
+            var result = await Client.GetAsync("/01/05414195535264", CancellationToken.None);
 
             Assert.AreEqual(HttpStatusCode.NotFound, result.StatusCode);
         }
@@ -84,7 +84,7 @@ public static class ResolverTests
         }
 
         [TestMethod]
-        public async Task ShouldRedirectWhenAMoreDetailedLinkIsConfigured()
+        public async Task ShouldRedirectWhenALessDetailedLinkIsConfigured()
         {
             await Application.SeedAsync(TestData.Anchor("01/05414196535263", "5414196", "gs1:pip", DateTimeOffset.UtcNow.AddDays(-1)));
 
@@ -97,8 +97,6 @@ public static class ResolverTests
     [TestClass]
     public sealed class Html : HttpIntegrationTest
     {
-        public static HtmlParser HtmlParser => new();
-
         [TestInitialize]
         public void Setup()
         {
@@ -115,7 +113,7 @@ public static class ResolverTests
             await Application.SeedAsync(TestData.Anchor("01/05414196535263", "5414196", "gs1:pip", DateTimeOffset.UtcNow.AddDays(-1)));
 
             var result = await Client.GetStreamAsync("/01/05414196535263?linkType=linkset", CancellationToken.None);
-            var content = HtmlParser.ParseDocument(result);
+            var content = new HtmlParser().ParseDocument(result);
 
             Assert.AreEqual(expectedTitle, content.QuerySelector("h1")?.TextContent);
             Assert.AreEqual(2, content.QuerySelectorAll("details")?.Count);

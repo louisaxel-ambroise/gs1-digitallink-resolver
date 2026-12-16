@@ -7,8 +7,6 @@ namespace Goto.IntegrationTests;
 [TestClass]
 public sealed class RootTests : HttpIntegrationTest
 {
-    public static HtmlParser HtmlParser => new();
-
     [TestInitialize]
     public void Setup()
     {
@@ -33,7 +31,7 @@ public sealed class RootTests : HttpIntegrationTest
         Client.DefaultRequestHeaders.AcceptLanguage.Add(new(language));
 
         var result = await Client.GetStreamAsync("", CancellationToken.None);
-        var document = HtmlParser.ParseDocument(result);
+        var document = new HtmlParser().ParseDocument(result);
         var direction = document.QuerySelector("html")?.GetAttribute("dir");
 
         Assert.AreEqual(expectedDirection, direction);
@@ -48,7 +46,7 @@ public sealed class RootTests : HttpIntegrationTest
         Client.DefaultRequestHeaders.AcceptLanguage.Add(new(language));
 
         var result = await Client.GetStreamAsync("", CancellationToken.None);
-        var document = HtmlParser.ParseDocument(result);
+        var document = new HtmlParser().ParseDocument(result);
         var mainTitle = document.QuerySelector(".content h1");
 
         Assert.AreEqual(expectedTitle, mainTitle?.TextContent);
