@@ -10,7 +10,7 @@ public static class ResolverTests
     public sealed class Json : HttpIntegrationTest
     {
         [TestInitialize]
-        public async Task Setup()
+        public void Setup()
         {
             Client.DefaultRequestHeaders.Accept.Add(new("application/json"));
         }
@@ -100,7 +100,7 @@ public static class ResolverTests
         public static HtmlParser HtmlParser => new();
 
         [TestInitialize]
-        public async Task Setup()
+        public void Setup()
         {
             Client.DefaultRequestHeaders.Accept.Add(new("text/html"));
         }

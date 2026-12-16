@@ -10,9 +10,9 @@ public sealed class RootTests : HttpIntegrationTest
     public static HtmlParser HtmlParser => new();
 
     [TestInitialize]
-    public async Task Setup()
+    public void Setup()
     {
-        Client.DefaultRequestHeaders.Accept.Add(new("application/json"));
+        Client.DefaultRequestHeaders.Accept.Add(new("text/html"));
     }
 
     [TestMethod]

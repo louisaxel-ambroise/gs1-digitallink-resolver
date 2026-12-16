@@ -54,7 +54,6 @@ internal sealed class ResolverApplication : WebApplicationFactory<Program>
     {
         using var scope = Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<Context>();
-        var now = DateTimeOffset.UtcNow;
         context.AddRange(data);
 
         await context.SaveChangesAsync();
