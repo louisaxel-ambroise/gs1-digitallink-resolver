@@ -3,7 +3,7 @@ using System.Net.Http.Headers;
 
 namespace Goto.Services.Data.Entities;
 
-public sealed class MediaType
+public sealed record MediaType
 {
     public const string Json = "application/json";
     public const string Html = "text/html";
