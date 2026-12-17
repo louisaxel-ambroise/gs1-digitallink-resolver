@@ -47,6 +47,13 @@ public sealed class ErrorController
                 Detail = ex.Message,
                 Status = StatusCodes.Status400BadRequest
             },
+            NullReferenceException ex => new ErrorResponse
+            {
+                Type = "NotFound",
+                Title = "The requested resource was not found",
+                Detail = ex.Message,
+                Status = StatusCodes.Status404NotFound
+            },
             var ex when ex is not null => new ErrorResponse
             {
                 Type = "InternalError",

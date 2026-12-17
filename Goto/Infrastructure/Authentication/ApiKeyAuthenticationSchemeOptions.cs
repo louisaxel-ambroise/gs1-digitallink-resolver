@@ -2,7 +2,4 @@
 
 namespace Goto.Infrastructure.Authentication;
 
-public sealed class ApiKeyAuthenticationSchemeOptions : AuthenticationSchemeOptions
-{
-    public string? ApiKey { get; set; }
-}
+public sealed class ApiKeyAuthenticationSchemeOptions : AuthenticationSchemeOptions;

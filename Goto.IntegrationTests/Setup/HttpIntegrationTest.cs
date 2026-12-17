@@ -1,7 +1,10 @@
+using System.Text.Json;
+
 namespace Goto.IntegrationTests.Setup;
 
 public abstract class HttpIntegrationTest
 {
+    internal static JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
     internal ResolverApplication Application { get; private set; } = null!;
     protected HttpClient Client { get; private set; } = null!;
 
@@ -9,10 +12,9 @@ public abstract class HttpIntegrationTest
     public async Task InitializeAsync()
     {
         Application = new ResolverApplication();
-        Client = Application.CreateApiClient(Application.ApiKey);
+        Client = Application.CreateApiClient();
 
         await Application.InitializeAsync();
-        await Application.SeedAsync();
     }
 
     [TestCleanup]

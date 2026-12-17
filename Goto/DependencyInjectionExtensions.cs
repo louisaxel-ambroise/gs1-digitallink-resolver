@@ -83,7 +83,7 @@ public static class DependencyInjectionExtensions
             options.ViewLocationFormats.Add("/Infrastructure/Views/{1}/{0}" + RazorViewEngine.ViewExtension);
         });
         builder.Services.Configure<RequestLocalizationOptions>(opt => opt.AddSupportedUICultures("en", "fr", "nl", "de", "ar", "es", "ru", "zh"));
-        builder.Services.AddAuthentication("ApiKey").AddScheme<ApiKeyAuthenticationSchemeOptions, ApiKeyAuthenticationSchemeHandler>("ApiKey", opts => opts.ApiKey = builder.Configuration.GetValue<string>("ApiKey"));
+        builder.Services.AddAuthentication("ApiKey").AddScheme<ApiKeyAuthenticationSchemeOptions, ApiKeyAuthenticationSchemeHandler>("ApiKey", null);
         builder.Services.AddCors(opt => opt.AddDefaultPolicy(p => p.AllowAnyHeader().AllowAnyOrigin().WithMethods("GET", "HEAD", "OPTIONS")));
         builder.Services.AddLocalization();
         builder.Services.AddScoped<ApiKeyCli>();
