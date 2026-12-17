@@ -13,6 +13,7 @@ Accept: */*
 GET {{baseUrl}}/01/05414196535263?linkType=gs1:homepage
 Accept-Language: fr-BE
 Accept: */*
+X-Request-Date: 2020-01-15T12:00:00Z
 
 ### No Tracking - Bypass insights tracking for the request
 # This request will not appear in the /api/insights results. It will not be tracked at all

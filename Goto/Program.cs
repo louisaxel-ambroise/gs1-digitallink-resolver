@@ -1,4 +1,4 @@
-using Goto;
+﻿using Goto;
 using Goto.Cli;
 
 var builder = WebApplication

@@ -56,7 +56,7 @@ public sealed class AnchorController(Context context, Clock clock, ClaimsPrincip
     public IActionResult UpdateAnchor([FromRoute] string anchorKey, [FromBody] UpdateAnchorRequest request)
     {
         var anchorId = encoder.Decode(anchorKey).Single();
-        var anchor = context.AnchorsForUser(principal).Get(a => a.Id == anchorId);
+        var anchor = FindAnchor(anchorId);
 
         anchor.Description = new(request.Description);
 
@@ -67,11 +67,11 @@ public sealed class AnchorController(Context context, Clock clock, ClaimsPrincip
     public IActionResult CleanAnchor([FromRoute] string anchorKey)
     {
         var anchorId = encoder.Decode(anchorKey).Single();
-        var anchor = context.AnchorsForUser(principal).Get(a => a.Id == anchorId);
+        var anchor = FindAnchor(anchorId);
 
         foreach (var activeLink in anchor.Links.Where(l => l.ActiveUntil >= clock.UtcNow))
         {
-            activeLink.ActiveUntil = DateTimeOffset.Min(activeLink.ActiveFrom, clock.UtcNow);
+            activeLink.ActiveUntil = clock.UtcNow;
         }
 
         return new NoContentResult();
@@ -81,7 +81,7 @@ public sealed class AnchorController(Context context, Clock clock, ClaimsPrincip
     public IActionResult GetAnchorDetails([FromRoute] string anchorKey)
     {
         var anchorId = encoder.Decode(anchorKey).Single();
-        var anchor = context.AnchorsForUser(principal).Get(a => a.Id == anchorId);
+        var anchor = FindAnchor(anchorId);
 
         return new OkObjectResult(new AnchorDetailResult
         {
@@ -108,7 +108,7 @@ public sealed class AnchorController(Context context, Clock clock, ClaimsPrincip
     public IActionResult AddAnchorLink([FromRoute] string anchorKey, [FromBody] AddAnchorLinkRequest request)
     {
         var anchorId = encoder.Decode(anchorKey).Single();
-        var anchor = context.AnchorsForUser(principal).Get(a => a.Id == anchorId);
+        var anchor = FindAnchor(anchorId);
 
         anchor.Links.AddRange(request.ToAnchorLinks());
 
@@ -124,11 +124,16 @@ public sealed class AnchorController(Context context, Clock clock, ClaimsPrincip
         if (linkIds.Count != 2 || linkIds[0] != anchorId)
             throw new InvalidOperationException("Invalid IDs");
 
-        var anchor = context.AnchorsForUser(principal).AsTracking().Get(a => a.Id == anchorId);
-        var link = anchor.Links.Get(l => l.Id == linkIds[1]);
+        var anchor = FindAnchor(anchorId);
+        var link = anchor.Links.SingleOrDefault(l => l.Id == linkIds[1]) ?? throw new NullReferenceException($"Link with ID {linkIds[1]} not found");
 
         link.SetUnavailabilityDate(clock.UtcNow);
 
         return new NoContentResult();
+    }
+
+    private Anchor FindAnchor(int anchorId)
+    {
+        return context.AnchorsForUser(principal).FirstOrDefault(a => a.Id == anchorId) ?? throw new NullReferenceException($"Anchor with ID {anchorId} not found");
     }
 }

@@ -34,7 +34,7 @@ public static class Mappers
             Title = request.Title,
             Language = Language.Parse(language),
             MediaType = MediaType.Parse(request.MediaType),
-            ActiveFrom = DateTimeOffset.Min(request.ActiveFrom?.ToUniversalTime(), DateTimeOffset.UtcNow),
+            ActiveFrom = request.ActiveFrom?.ToUniversalTime() ?? DateTimeOffset.UtcNow,
             ActiveUntil = DateTimeOffset.Min(request.ActiveUntil?.ToUniversalTime(), DateTimeOffset.MaxValue),
             IsDefault = request.IsDefault
         });

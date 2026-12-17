@@ -1,4 +1,4 @@
-using DigitalLinkToolkit.Conversion;
+﻿using DigitalLinkToolkit.Conversion;
 using DigitalLinkToolkit.Conversion.Validation;
 using DigitalLinkToolkit.Translation;
 using Goto.Cli;
@@ -25,12 +25,13 @@ public static class DependencyInjectionExtensions
     public static WebApplicationBuilder RegisterDigitalLinkToolkit(this WebApplicationBuilder builder)
     {
         var tdtEngineBuilder = new TdtEngineBuilder();
+        var wwwroot = Path.Combine(builder.Environment.ContentRootPath, "wwwroot");
 
-        tdtEngineBuilder = Directory.GetFiles("wwwroot/DefinitionFiles", "*.json").Aggregate(tdtEngineBuilder, (builder, file) => builder.AddDefinitionFile(file));
-        tdtEngineBuilder = Directory.GetFiles("wwwroot/Tables", "*.json").Aggregate(tdtEngineBuilder, (builder, file) => builder.AddTableFile(file));
+        tdtEngineBuilder = Directory.GetFiles(Path.Combine(wwwroot, "DefinitionFiles"), "*.json").Aggregate(tdtEngineBuilder, (builder, file) => builder.AddDefinitionFile(file));
+        tdtEngineBuilder = Directory.GetFiles(Path.Combine(wwwroot, "Tables"), "*.json").Aggregate(tdtEngineBuilder, (builder, file) => builder.AddTableFile(file));
 
-        var companyPrefixes = CompanyPrefix.Initialize("wwwroot/gcpprefixformatlist.xml");
-        var identifiers = ApplicationIdentifiers.Initialize("wwwroot/ApplicationIdentifiers.json", new() { PropertyNameCaseInsensitive = true });
+        var companyPrefixes = CompanyPrefix.Initialize(Path.Combine(wwwroot, "gcpprefixformatlist.xml"));
+        var identifiers = ApplicationIdentifiers.Initialize(Path.Combine(wwwroot, "ApplicationIdentifiers.json"), new() { PropertyNameCaseInsensitive = true });
 
         builder.Services.AddSingleton(tdtEngineBuilder.BuildEngine());
         builder.Services.AddSingleton(identifiers);

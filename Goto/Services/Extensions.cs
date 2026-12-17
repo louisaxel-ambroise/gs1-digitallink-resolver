@@ -40,20 +40,4 @@ public static class Extensions
     {
         public string GetVersion() => assembly.GetName().Version?.ToString(3) ?? "DEV";
     }
-
-    extension<T>(IQueryable<T> query)
-    {
-        public T Get(Func<T, bool> predicate)
-        {
-            return query.FirstOrDefault(predicate) ?? throw new NullReferenceException($"Entity not found.");
-        }
-    }
-
-    extension<T>(IEnumerable<T> query)
-    {
-        public T Get(Func<T, bool> predicate)
-        {
-            return query.FirstOrDefault(predicate) ?? throw new NullReferenceException($"Entity not found.");
-        }
-    }
 }
