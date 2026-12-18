@@ -8,6 +8,7 @@ namespace DigitalLinkToolkit.Translation;
 
 public sealed partial class TdtEngineBuilder
 {
+    private readonly RegexStore _regexStore = new();
     private readonly List<Model.Schemas.Scheme> _schemes = [];
     private readonly List<Table> _tables = [];
 
@@ -91,7 +92,7 @@ public sealed partial class TdtEngineBuilder
         return new TableF(ais);
     }
 
-    private static List<Model.EPCs.Scheme> Compile(List<Model.Schemas.Scheme> schemes)
+    private List<Model.EPCs.Scheme> Compile(List<Model.Schemas.Scheme> schemes)
     {
         return [.. schemes.Select(scheme =>
         {
@@ -130,7 +131,7 @@ public sealed partial class TdtEngineBuilder
                         })],
                         Fields = [.. option.Fields.Select(field => new Model.EPCs.Field
                         {
-                            CharacterSet = RegexStore.GetRegex(field.CharacterSet),
+                            CharacterSet = _regexStore.GetRegex(field.CharacterSet),
                             Name = field.Name,
                             Seq = field.Seq,
                             BitLength = field.BitLength,
@@ -142,7 +143,7 @@ public sealed partial class TdtEngineBuilder
                         Grammar = option.Grammar,
                         Level = compiledLevel,
                         OptionKey = option.OptionKey,
-                        Pattern = RegexStore.GetRegex(option.Pattern)
+                        Pattern = _regexStore.GetRegex(option.Pattern)
                     };
 
                     compiledLevel.Options.Add(compiledOption);
@@ -155,11 +156,11 @@ public sealed partial class TdtEngineBuilder
         })];
     }
 
-    private static Model.EPCs.Rule MapRule(Model.Schemas.Rule rule)
+    private Model.EPCs.Rule MapRule(Model.Schemas.Rule rule)
     {
         return new Model.EPCs.Rule
         {
-            CharacterSet = RegexStore.GetRegex(rule.CharacterSet),
+            CharacterSet = _regexStore.GetRegex(rule.CharacterSet),
             DecimalMaximum = rule.DecimalMaximum,
             DecimalMinimum = rule.DecimalMinimum,
             Function = MapFunction(rule.Function),
@@ -188,20 +189,20 @@ public sealed partial class TdtEngineBuilder
 
     [GeneratedRegex("^(?<function>[a-zA-Z0-9]+)\\((?<params>[a-zA-Z0-9,]+)\\)$")]
     private static partial Regex FunctionRegex { get; }
-}
 
-internal sealed class RegexStore
-{
-    private static readonly Dictionary<string, Regex> _regexCache = [];
-
-    public static Regex GetRegex(string pattern)
+    internal sealed class RegexStore
     {
-        if (!_regexCache.TryGetValue(pattern, out var regex))
-        {
-            regex = new Regex(pattern, RegexOptions.Compiled | RegexOptions.Singleline | RegexOptions.NonBacktracking);
-            _regexCache[pattern] = regex;
-        }
+        private readonly Dictionary<string, Regex> _regexCache = [];
 
-        return regex;
+        public Regex GetRegex(string pattern)
+        {
+            if (!_regexCache.TryGetValue(pattern, out var regex))
+            {
+                regex = new Regex(pattern, RegexOptions.Compiled | RegexOptions.Singleline | RegexOptions.NonBacktracking);
+                _regexCache[pattern] = regex;
+            }
+
+            return regex;
+        }
     }
 }

@@ -125,7 +125,7 @@ public sealed class AnchorController(Context context, Clock clock, ClaimsPrincip
             throw new InvalidOperationException("Invalid IDs");
 
         var anchor = FindAnchor(anchorId);
-        var link = anchor.Links.Single(l => l.Id == linkIds[1]);
+        var link = anchor.Links.SingleOrDefault(l => l.Id == linkIds[1]) ?? throw new NullReferenceException($"Link with ID {linkIds[1]} not found");
 
         link.SetUnavailabilityDate(clock.UtcNow);
 
@@ -134,6 +134,6 @@ public sealed class AnchorController(Context context, Clock clock, ClaimsPrincip
 
     private Anchor FindAnchor(int anchorId)
     {
-        return context.AnchorsForUser(principal).First(a => a.Id == anchorId);
+        return context.AnchorsForUser(principal).FirstOrDefault(a => a.Id == anchorId) ?? throw new NullReferenceException($"Anchor with ID {anchorId} not found");
     }
 }

@@ -93,7 +93,7 @@ public sealed class Context(DbContextOptions<Context> options, Clock clock) : Db
         apiKey.Property(k => k.CompanyPrefix).IsRequired();
         apiKey.Property(k => k.BeginValidityDate).IsRequired().HasConversion(new DateTimeOffsetToBinaryConverter());
         apiKey.Property(k => k.EndValidityDate).IsRequired().HasConversion(new DateTimeOffsetToBinaryConverter());
-        apiKey.HasIndex(k => k.Secret).HasFilter($"EndValidityDate >= {DateTimeOffsetToBinaryConverter.ToLong(DateTime.MaxValue)}").IsUnique();
+        apiKey.HasIndex(k => k.Secret).HasFilter($"EndValidityDate >= 6462216142847997952").IsUnique();
         apiKey.HasQueryFilter("ActiveApiKeys", k => k.EndValidityDate >= clock.UtcNow);
     }
 }
