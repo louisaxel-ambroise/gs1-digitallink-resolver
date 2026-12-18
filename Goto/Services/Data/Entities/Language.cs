@@ -3,7 +3,7 @@ using System.Globalization;
 
 namespace Goto.Services.Data.Entities;
 
-public sealed class Language
+public sealed record Language
 {
     public string Country { get; }
     public string? Region { get; }
