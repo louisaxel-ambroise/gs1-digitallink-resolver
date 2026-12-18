@@ -12,9 +12,9 @@ public sealed partial class TdtEngineBuilder
     private readonly List<Model.Schemas.Scheme> _schemes = [];
     private readonly List<Table> _tables = [];
 
-    public TdTEngineBuilder AddDefinitionFile(string definitionFilePath) => AddDefinitionFile(File.OpenRead(definitionFilePath));
+    public TdtEngineBuilder AddDefinitionFile(string definitionFilePath) => AddDefinitionFile(File.OpenRead(definitionFilePath));
 
-    private TdTEngineBuilder AddDefinitionFile(FileStream fileStream)
+    private TdtEngineBuilder AddDefinitionFile(FileStream fileStream)
     {
         var deserialized = JsonSerializer.Deserialize<DefinitionFile>(fileStream) ?? throw new InvalidOperationException("Invalid definition file");
 
@@ -26,9 +26,9 @@ public sealed partial class TdtEngineBuilder
         return this;
     }
 
-    public TdTEngineBuilder AddTableFile(string tableFilePath) => AddTableFile(File.OpenRead(tableFilePath));
+    public TdtEngineBuilder AddTableFile(string tableFilePath) => AddTableFile(File.OpenRead(tableFilePath));
 
-    private TdTEngineBuilder AddTableFile(FileStream fileStream)
+    private TdtEngineBuilder AddTableFile(FileStream fileStream)
     {
         var deserialized = JsonSerializer.Deserialize<Table>(fileStream) ?? throw new InvalidOperationException("Invalid definition file");
         _tables.Add(deserialized);
