@@ -5,7 +5,6 @@ public sealed class Bitstream(string remaining)
     private int _position = 0;
 
     public int Remaining => remaining.Length - _position;
-    public string RemainingStr => remaining[_position..];
     public string Current { get; private set; } = string.Empty;
 
     public bool Buffer(int length)
@@ -25,6 +24,6 @@ public sealed class Bitstream(string remaining)
         ArgumentOutOfRangeException.ThrowIfGreaterThan(_position + bitNumber, remaining.Length, nameof(bitNumber));
         _position += bitNumber;
 
-        return remaining.Substring(_position-bitNumber, bitNumber);
+        return remaining.Substring(_position - bitNumber, bitNumber);
     }
 }

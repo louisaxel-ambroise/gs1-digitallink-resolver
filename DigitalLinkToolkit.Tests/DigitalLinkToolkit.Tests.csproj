@@ -1,16 +1,16 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <TargetFramework>net11.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-  </PropertyGroup>
-
   <ItemGroup>
-    <PackageReference Include="MSTest" />
+    <Content Include="..\Goto\wwwroot\ApplicationIdentifiers.json" Link="Resources\ApplicationIdentifiers.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\Goto\wwwroot\gcpprefixformatlist.xml" Link="Resources\gcpprefixformatlist.xml">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="MSTest" />
     <ProjectReference Include="..\DigitalLinkToolkit\DigitalLinkToolkit.csproj" />
   </ItemGroup>
 

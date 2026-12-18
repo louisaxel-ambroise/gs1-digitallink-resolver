@@ -1,8 +1,8 @@
 ﻿using System.Text.Json.Serialization;
 
-namespace DigitalLinkToolkit.Translation.Model.EPCs;
+namespace DigitalLinkToolkit.Translation.Model.Schemas;
 
-public class EpcTagDataTranslation
+public sealed record EpcTagDataTranslation
 {
     [JsonPropertyName("version")]
     public required string Version { get; set; }

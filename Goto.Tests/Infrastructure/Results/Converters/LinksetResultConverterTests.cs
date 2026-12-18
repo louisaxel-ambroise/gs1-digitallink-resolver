@@ -7,17 +7,22 @@ namespace Goto.Tests.Infrastructure.Results.Converters;
 [TestClass]
 public class LinksetResultConverterTests
 {
+    static readonly JsonSerializerOptions Options = new();
+
+    [ClassInitialize]
+    public static void ClassInitialize(TestContext context)
+    {
+        Options.Converters.Add(new LinksetResultConverter());
+    }
+
     [TestMethod]
     public void ShouldSerializeLinksetWithDefaultLinkAndLinkTypes()
     {
-        var options = new JsonSerializerOptions();
-        options.Converters.Add(new LinksetResultConverter());
-
         var result = new LinksetResult
         {
             LinksetUrl = "https://linkset.test",
-            Anchors = new[]
-            {
+            Anchors =
+            [
                 new LinksetResultAnchor
                 {
                     Anchor = "01/123",
@@ -28,10 +33,10 @@ public class LinksetResultConverterTests
                         new LinksetLink { LinkType = "gs1:homepage", Title = "t2", Href = "h2" }
                     ]
                 }
-            }
+            ]
         };
 
-        var json = JsonSerializer.Serialize(result, options);
+        var json = JsonSerializer.Serialize(result, Options);
 
         Assert.Contains("https://ref.gs1.org/voc/pip", json);
         Assert.Contains("https://ref.gs1.org/voc/homepage", json);
@@ -41,14 +46,11 @@ public class LinksetResultConverterTests
     [TestMethod]
     public void ShouldIncludeDefaultLinkMultiWhenMultipleDefaults()
     {
-        var options = new JsonSerializerOptions();
-        options.Converters.Add(new LinksetResultConverter());
-
         var result = new LinksetResult
         {
             LinksetUrl = "https://linkset.test",
-            Anchors = new[]
-            {
+            Anchors =
+            [
                 new LinksetResultAnchor
                 {
                     Anchor = "01/123",
@@ -59,10 +61,10 @@ public class LinksetResultConverterTests
                         new LinksetLink { LinkType = "gs1:pip", Title = "t2", Href = "h2", IsDefault = true }
                     ]
                 }
-            }
+            ]
         };
 
-        var json = JsonSerializer.Serialize(result, options);
+        var json = JsonSerializer.Serialize(result, Options);
 
         Assert.Contains("defaultLinkMulti", json);
     }

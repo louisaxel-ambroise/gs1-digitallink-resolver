@@ -10,20 +10,35 @@ This project provides a standards-compliant resolver that parses GS1 Digital Lin
 - Handles uncompressed/partially compressed/fully compressed AIs
 - Performs validation of GS1 AIs (Check Digit, GCP, etc.)
 
+## Installation
+
+The resolver can be setup in seconds by running these 4 commands:
+
+```
+git clone -b main https://github.com/louisaxel-ambroise/gs1-digitallink-resolver && cd gs1-digitallink-resolver
+dotnet ef database update --configuration=release --project ./Goto/
+dotnet run --configuration=release --no-build --project ./Goto/ -- apikey create YourKey * cd6ef0036f69172f628003b89801d24d
+dotnet run --configuration=release --no-build --project ./Goto --urls=https://*:7111
+```
+
 ## Live demo
 
 The resolver is deployed at the URL https://id.goto.it.com/
+
+There is an active API Key for any company prefix (*): `b3c399a0d1ff8159c409bddb1de5ff66`
 
 It's free to use for testing, so don't hesitate to give it a try!
 
 There is also a [Postman Workspace](https://www.postman.com/fastnt-epcis/goto-gs1-digitallink-resolver/overview) with API request examples that you can try for a quick look at its capabilities.
 
-## API Overview
+## Features
 
-The resolver contains endpoint to:
-- Register an anchor/DigitalLink and redirection for DigitalLinks
-- Resolve a DigitalLink
-- Get insights for a DigitalLink
+These are the main features of GOTO Digital Link resolver:
+- Register an anchor and setup redirections for DigitalLinks
+- Resolve a GS1 DigitalLink (compressed/uncompressed, also handles legacy compression feature)
+- Get insights for a DigitalLink: number of resolutions, result and available links
+
+## API overview
 
 ### Register a DigitalLink
 
@@ -34,7 +49,7 @@ The registration of links for a DigitalLink is made in 2 steps:
 Registeration of an Anchor:
 
 ```sh
-curl -X POST "https://id.goto.it.com/api/anchor" -H "Content-Type: application/json" -H "X-Api-Key: {your_api_key}" -d '{
+curl -X POST "https://id.goto.it.com/api/anchors" -H "Content-Type: application/json" -H "X-Api-Key: {your_api_key}" -d '{
   "prefix": "/01/09506000134352",
   "description": {
 	"en": "My product description",
@@ -46,8 +61,8 @@ curl -X POST "https://id.goto.it.com/api/anchor" -H "Content-Type: application/j
 Add a link to an anchor:
 
 ```sh
-curl -X POST "https://id.goto.it.com/api/anchor/GMfbpDWLzl" -H "Content-Type: application/json" -H "X-Api-Key: {your_api_key}" -d '{
-  "linkType": "gs1:pip",
+curl -X POST "https://id.goto.it.com/api/anchors/{anchor_id}/links" -H "Content-Type: application/json" -H "X-Api-Key: {your_api_key}" -d '{
+  "type": "gs1:pip",
   "redirectUrl": "https://goto.it.com/en/{01}",
   "title": "My product information page",
   "languages": [ "en" ],
@@ -74,35 +89,14 @@ The API supports the `linkType` parameter to redirect to the appropriate redirec
 Each call to the resolve endpoint is recorded and can be retrieved usign this endpoint
 
 ```sh
-curl -X GET "https://id.goto.it.com/api/insights/01/09506000134352?days=1" -H "Content-Type: application/json"
+curl -X GET "https://id.goto.it.com/api/insights/01/09506000134352" -H "Accept: application/json"
 ```
 
-The days parameter restricts the number of days returned by the endpoint. The default value is 1 and maximum is 365 (1 year)
-
-
-## Installation
-
-1. Clone the repo: `git clone https://github.com/louisaxel-ambroise/goto`
-2. Go to the directory: `cd goto`
-3. Restore nuget packages: `dotnet restore`
-4. Run the project: `dotnet run --project Goto.csproj`
-
-By default, the server will start on: https://localhost:7111
-
-## Contributing
-
-Contributions are welcome!
-
-1. Fork the repository
-2. Create a feature branch
-3. Add tests for any changes
-4. Submit a pull request
-
-Or feel free to open an issue if you notice anything wrong or require a new functionality
 
 ## Authors
 
-External contributions on this EPCIS repository are welcome from anyone.
+External contributions on this EPCIS repository are welcome from anyone. You can also open new issues if you encounter any bug or require new functionalities. We'll gladly try to cover your needs if it add value to the project!
+
 This project was created an is primarily maintained by [Louis-Axel Ambroise](https://github.com/louisaxel-ambroise).
 
 ## License

@@ -1,4 +1,5 @@
-﻿using System.Security.Claims;
+﻿using System.Reflection;
+using System.Security.Claims;
 
 namespace Goto.Services;
 
@@ -10,23 +11,33 @@ public static class Extensions
         {
             return values.OrderBy(x => x).FirstOrDefault(x => x is not null, DateTimeOffset.UtcNow)!.Value;
         }
-
-        public static DateTimeOffset Max(params DateTimeOffset?[] values)
-        {
-            return values.OrderBy(x => x).LastOrDefault(x => x is not null, DateTimeOffset.UtcNow)!.Value;
-        }
     }
 
     extension(HttpResponse response)
     {
         public bool IsSuccessStatusCode()
         {
-            return response.StatusCode is < 400;
+            return response.StatusCode is >= 200 and < 400;
         }
     }
 
     extension(ClaimsPrincipal principal)
     {
-        public string GetCompanyPrefix() => principal.FindFirstValue("gs1:gcp") ?? throw new InvalidOperationException("Principal does not have company prefix claim");
+        public string? GetCompanyPrefix()
+        {
+            var gcp = principal.FindFirstValue("gs1:gcp") ?? throw new InvalidOperationException("Principal does not have company prefix claim");
+
+            return gcp == "*" ? null : gcp;
+        }
+    }
+
+    extension(Uri uri)
+    {
+        public string BaseUrl => string.Concat(uri.Scheme, "://", uri.Host, (uri.Port != 80 && uri.Port != 443) ? $":{uri.Port}" : "");
+    }
+
+    extension(Assembly assembly)
+    {
+        public string GetVersion() => assembly.GetName().Version?.ToString(3) ?? "DEV";
     }
 }

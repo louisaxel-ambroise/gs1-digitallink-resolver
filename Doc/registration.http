@@ -1,6 +1,3 @@
-@baseUrl=https://localhost:7111
-@apiKey=6259fc2daa1eef4d3777e95001d10fef
-
 ### List registered anchors
 GET {{baseUrl}}/api/anchors
 Content-Type: application/json

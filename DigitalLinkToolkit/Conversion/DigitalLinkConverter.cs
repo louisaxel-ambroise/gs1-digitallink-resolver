@@ -9,7 +9,7 @@ using System.Web;
 
 namespace DigitalLinkToolkit.Conversion;
 
-public sealed class DigitalLinkConverter(ApplicationIdentifiers identifiers, TdTEngine translationEngine) 
+public sealed class DigitalLinkConverter(ApplicationIdentifiers identifiers, CompanyPrefix companyPrefixes, TdTEngine translationEngine) 
 {
     public DigitalLink Parse(HttpRequest request)
     {
@@ -17,21 +17,30 @@ public sealed class DigitalLinkConverter(ApplicationIdentifiers identifiers, TdT
         var path = request.Path.Value.TrimStart('/');
         var queryString = request.QueryString.ToString();
 
-        if (path.StartsWith("eh") || path.StartsWith("ex"))
-        {
-            var decompressedDigitalLink = translationEngine.Decompress(path.TrimStart('/'), host);
-            var decompressedUri = new Uri(decompressedDigitalLink);
+        return Parse(host, path, queryString);
+    }
 
-            path = decompressedUri.AbsolutePath;
-            queryString = decompressedUri.Query;
-        }
+    public DigitalLink Parse(Uri requestUri)
+    {
+        var host = string.Concat(requestUri.Scheme, "://", requestUri.Host);
+        var path = requestUri.AbsolutePath.TrimStart('/');
+        var queryString = requestUri.Query;
 
         return Parse(host, path, queryString);
     }
 
     public DigitalLink Parse(string host, string path, string query)
     {
-        var builder = new DigitalLinkBuilder(host);
+        var builder = new DigitalLinkBuilder(companyPrefixes, host);
+
+        if (path.StartsWith("eh") || path.StartsWith("ex"))
+        {
+            var decompressedDigitalLink = translationEngine.Decompress(path.TrimStart('/'), host);
+            var decompressedUri = new Uri(decompressedDigitalLink);
+
+            path = decompressedUri.AbsolutePath;
+            query = decompressedUri.Query;
+        }
 
         if (TryProcessUriPath(path.Trim('/'), builder))
         {
@@ -57,7 +66,7 @@ public sealed class DigitalLinkConverter(ApplicationIdentifiers identifiers, TdT
 
             if (identifiers.TryGetIdentifier(key!, out var ai) && ai.Type is AIType.DataAttribute)
             {
-                builder.RegisterAI(ComponentConverter.Parse(ai, value));
+                builder.RegisterAI(ComponentConverter.Parse(companyPrefixes, ai, value));
             }
             else
             {
@@ -81,7 +90,7 @@ public sealed class DigitalLinkConverter(ApplicationIdentifiers identifiers, TdT
         {
             if (identifiers.TryGetIdentifier(parts[^(i + 1)], out var ai) && ai.Type is AIType.PrimaryKey or AIType.Qualifier)
             {
-                ais.Add(ComponentConverter.Parse(ai, parts[^i]));
+                ais.Add(ComponentConverter.Parse(companyPrefixes, ai, parts[^i]));
 
                 if (ai.Type is AIType.PrimaryKey) break;
             }
@@ -106,7 +115,7 @@ public sealed class DigitalLinkConverter(ApplicationIdentifiers identifiers, TdT
             {
                 if (parts.Length >= 3 && identifiers.TryGetIdentifier(parts[^3], out var key) && key.Type is AIType.PrimaryKey)
                 {
-                    builder.RegisterAI(ComponentConverter.Parse(key, parts[^2]));
+                    builder.RegisterAI(ComponentConverter.Parse(companyPrefixes, key, parts[^2]));
                 }
                 else
                 {
@@ -125,7 +134,7 @@ public sealed class DigitalLinkConverter(ApplicationIdentifiers identifiers, TdT
 
     private bool TryDecompress(string compressedValue, out DigitalLinkBuilder result)
     {
-        result = new("");
+        result = new(companyPrefixes, "");
         var binaryStream = new Bitstream(string.Concat(compressedValue.Select(Alphabets.GetBinary)));
 
         while (binaryStream.Buffer(8))
@@ -158,7 +167,7 @@ public sealed class DigitalLinkConverter(ApplicationIdentifiers identifiers, TdT
         try
         {
             var ais = new List<string>();
-            var current = Convert.ToByte(binaryStream.Current.ToString(), 2);
+            var current = Convert.ToByte(binaryStream.Current, 2);
             var code = current.ToString("X2");
 
             if (code[0] == 'F')
@@ -185,7 +194,7 @@ public sealed class DigitalLinkConverter(ApplicationIdentifiers identifiers, TdT
                 for (var i = 2; i < length; i++)
                 {
                     binaryStream.Buffer(4);
-                    var remain = Convert.ToByte(binaryStream.Current.ToString(), 2);
+                    var remain = Convert.ToByte(binaryStream.Current, 2);
 
                     code += remain.ToNumericString();
                 }
@@ -205,9 +214,9 @@ public sealed class DigitalLinkConverter(ApplicationIdentifiers identifiers, TdT
 
     private static void ParseNonGS1KeyValuePairs(Bitstream binaryStream, DigitalLinkBuilder builder)
     {
-        var current = binaryStream.Current[4..].ToString();
+        var current = binaryStream.Current[4..];
         binaryStream.Buffer(3);
-        current += binaryStream.Current.ToString();
+        current += binaryStream.Current;
 
         var keyLength = Convert.ToInt32(current, 2);
         var keyEncoding = Encodings.Values[3];
@@ -215,7 +224,7 @@ public sealed class DigitalLinkConverter(ApplicationIdentifiers identifiers, TdT
 
         var valueEncoding = GetEncoding(Charset.Alpha, binaryStream);
         binaryStream.Buffer(7);
-        var valueLength = Convert.ToInt32(binaryStream.Current.ToString(), 2);
+        var valueLength = Convert.ToInt32(binaryStream.Current, 2);
         var value = valueEncoding.Read(valueLength, binaryStream);
 
         builder.RegisterQueryString(key, value);
@@ -235,7 +244,7 @@ public sealed class DigitalLinkConverter(ApplicationIdentifiers identifiers, TdT
                 value += encoding.Read(length, inputStream);
             }
 
-            builder.RegisterAI(ComponentConverter.Parse(ai, value));
+            builder.RegisterAI(ComponentConverter.Parse(companyPrefixes, ai, value));
         }
         else
         {
@@ -254,7 +263,7 @@ public sealed class DigitalLinkConverter(ApplicationIdentifiers identifiers, TdT
             var lengthBits = (int)Math.Ceiling(Math.Log(component.Length) / Math.Log(2));
             stream.Buffer(lengthBits);
 
-            return Convert.ToInt32(stream.Current.ToString(), 2);
+            return Convert.ToInt32(stream.Current, 2);
         }
     }
 
@@ -263,7 +272,7 @@ public sealed class DigitalLinkConverter(ApplicationIdentifiers identifiers, TdT
         static Encodings GetCharsetFromBuffer(Bitstream stream)
         {
             stream.Buffer(3);
-            var encodingIndex = Convert.ToInt32(stream.Current.ToString(), 2);
+            var encodingIndex = Convert.ToInt32(stream.Current, 2);
 
             return Encodings.Values.ElementAt(encodingIndex);
         }

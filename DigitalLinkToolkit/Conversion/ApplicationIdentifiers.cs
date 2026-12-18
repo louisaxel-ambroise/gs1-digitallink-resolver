@@ -5,8 +5,6 @@ namespace DigitalLinkToolkit.Conversion;
 
 public record ApplicationIdentifiers
 {
-    public static ApplicationIdentifiers Shared { get; private set; } = new ();
-
     public IReadOnlyList<AIIdentifier> Identifiers { get; init; } = [];
     public IReadOnlyList<OptimizationCode> OptimizationCodes { get; init; } = [];
 
@@ -17,11 +15,11 @@ public record ApplicationIdentifiers
         return ai != AIIdentifier.None;
     }
 
-    public static void Initialize(string fileName, JsonSerializerOptions? options)
+    public static ApplicationIdentifiers Initialize(string fileName, JsonSerializerOptions? options)
     {
         using var fileStream = File.OpenRead(fileName);
 
-        Shared = JsonSerializer.Deserialize<ApplicationIdentifiers>(fileStream, options) ?? new();
+        return JsonSerializer.Deserialize<ApplicationIdentifiers>(fileStream, options) ?? new();
     }
 
     public bool TryGetOptimizationCode(string code, out OptimizationCode optimizationCode)

@@ -1,6 +1,5 @@
-using Goto;
-using Goto.Infrastructure.Authentication;
-using Goto.Services.Data;
+﻿using Goto;
+using Goto.Cli;
 
 var builder = WebApplication
     .CreateBuilder(args)
@@ -10,30 +9,21 @@ var builder = WebApplication
 
 var app = builder.Build();
 
-if (builder.Environment.IsDevelopment() || args.Contains("--bootstrap"))
+if (args.Length > 0 && args[0].Equals("apikey", StringComparison.OrdinalIgnoreCase))
 {
     using var scope = app.Services.CreateScope();
-    using var context = scope.ServiceProvider.GetRequiredService<Context>();
-    context.Database.EnsureCreated();
-
-    var apiKeyDefinition = builder.Configuration.GetSection("ApiKeys").Get<ApiKeyDefinition>();
-
-    if(apiKeyDefinition is not null)
-    {
-        var bootstrapResult = context.SeedApiKeys(apiKeyDefinition);
-
-        foreach(var result in bootstrapResult)
-        {
-            Console.WriteLine(result);
-        }
-    }
+    var cli = scope.ServiceProvider.GetRequiredService<ApiKeyCli>();
+    
+    cli.Run([.. args.Skip(1)]);
 }
+else
+{
+    app.UseCors();
+    app.UseAuthorization();
+    app.MapStaticAssets();
+    app.UseRequestLocalization();
+    app.UseExceptionHandler("/error");
+    app.MapControllers();
 
-app.UseCors();
-app.UseAuthorization();
-app.MapStaticAssets();
-app.UseRequestLocalization();
-app.UseExceptionHandler("/error");
-app.MapControllers();
-
-app.Run();
+    app.Run();
+}

@@ -1,37 +1,54 @@
 ﻿using DigitalLinkToolkit.Translation.Functions;
 using DigitalLinkToolkit.Translation.Model.EPCs;
-using DigitalLinkToolkit.Translation.Model.Tables;
 using System.Numerics;
 using System.Text;
 
 namespace DigitalLinkToolkit.Translation;
 
-internal sealed class GrammarFormatter(List<Table> tables)
+internal sealed class GrammarFormatter(TableF tableF)
 {
-    internal string Format(Option option, Dictionary<string, string> parameters)
+    internal string Format(Option option, Parameters parameters)
     {
+        var qualifiers = GetQualifiers(option.Level);
+
         if (string.IsNullOrEmpty(option.Grammar))
             return string.Empty;
 
-        var builder = new StringBuilder(option.Grammar.Length);
-        var length = option.Grammar.Length;
+        var grammar = option.Grammar.AsSpan();
+        var builder = new StringBuilder(grammar.Length);
+        var length = grammar.Length;
         var index = 0;
 
         while (index < length)
         {
-            var c = option.Grammar[index];
+            var c = grammar[index];
 
             if (c == '\'')
             {
-                var close = option.Grammar.IndexOf('\'', index + 1);
+                var close = grammar[(index+1)..].IndexOf('\'');
+
                 if (close < 0)
                     throw new FormatException("Unterminated quoted literal in grammar.");
 
-                var literalLength = close - (index + 1);
-                if (literalLength > 0)
-                    builder.Append(option.Grammar, index + 1, literalLength);
+                if (close > 0)
+                {
+                    var literal = grammar.Slice(index + 1, close);
 
-                index = close + 1;
+                    if (qualifiers.Count > 0 && option.Level.DigitalLinkToolkitKeyQualifiers.Contains(literal.Trim('/').ToString()))
+                    {
+                        while (qualifiers.Count > 0 && qualifiers.TryDequeue(out var qualifier) && qualifier != literal.Trim('/').ToString())
+                        {
+                            if (parameters.TryGetAidc(qualifier, out var value))
+                            {
+                                builder.Append('/').Append(qualifier).Append('/').Append(value);
+                            }
+                        }
+                    }
+
+                    builder.Append(literal);
+                }
+
+                index += close + 2;
             }
             else if (char.IsWhiteSpace(c))
             {
@@ -39,55 +56,76 @@ internal sealed class GrammarFormatter(List<Table> tables)
             }
             else
             {
-                var nextSpace = option.Grammar.IndexOf(' ', index);
+                var nextSpace = grammar[index..].IndexOf(' ');
                 if (nextSpace == -1)
                 {
-                    nextSpace = length;
+                    nextSpace = grammar[index..].Length;
                 }
 
-                var keyLength = nextSpace - index;
-                var key = option.Grammar.Substring(index, keyLength);
+                var key = grammar.Slice(index, nextSpace).ToString();
 
                 FormatValue(builder, option, parameters, key);
-                index = nextSpace;
+                index += nextSpace;
             }
         }
 
         return builder.ToString();
     }
 
-    private void FormatValue(StringBuilder builder, Option option, Dictionary<string, string> parameters, string key)
+    private static Queue<string> GetQualifiers(Level level)
+    {
+        if(level.Type is LevelType.Gs1_Digital_Link)
+        {
+            return new(level.DigitalLinkToolkitKeyQualifiers);
+        }
+
+        return new();
+    }
+
+    private void FormatValue(StringBuilder builder, Option option, Parameters parameters, string key)
     {
         var field = option.Fields.SingleOrDefault(f => f.Name == key);
 
-        if (key == "encodedAI" && option.EncodedAIs.Any())
+        if (key is "encodedAI" && option.EncodedAIs.Count > 0)
         {
             foreach (var encodedAI in option.EncodedAIs)
             {
                 builder.Append(Format(encodedAI, parameters));
+            }
+
+            foreach(var aidc in parameters.GetAidc())
+            {
+                var row = tableF.Find(aidc.Key);
+
+                if (row is not null)
+                {
+                    builder.Append(string.Concat(aidc.Key.Select(c => Convert.ToString(c-'0', 2).PadLeft(4, '0'))));
+                    builder.Append(TagDataStandardFunctions.Format(row, aidc.Value));
+                }
             }
         }
         else if (!parameters.TryGetValue(key, out var value))
         {
             throw new Exception($"No parameter with name {key} was found");
         }
+        else if(field is null)
+        {
+            builder.Append(value);
+        }
         else
         {
-            var formattedValue = field is null
-                ? value
-                : Format(field, value);
-            builder.Append(formattedValue);
+            builder.Append(Format(field, value));
         }
     }
 
-    private string Format(EncodedAI encodedAI, Dictionary<string, string> parameters)
+    private string Format(EncodedAI encodedAI, Parameters parameters)
     {
         if (!parameters.TryGetValue(encodedAI.Name, out var value))
         {
             throw new Exception($"No parameter with name {encodedAI.Name} was found");
         }
 
-        var row = tables.Single(t => t.TableId == "F").Rows.Single(r => r.GetString("a") == encodedAI.AI);
+        var row = tableF.Find(encodedAI.AI);
 
         return TagDataStandardFunctions.Format(row, value);
     }
@@ -100,31 +138,35 @@ internal sealed class GrammarFormatter(List<Table> tables)
         }
         if (field.BitLength is not null)
         {
-            if(BigInteger.TryParse(value, out var parsedValue))
+            string formatted = field.BitLength switch
             {
-                var formatted = BigIntegerToBinaryString(parsedValue);
+                < 32 => Convert.ToString(Convert.ToInt32(value), 2),
+                >= 32 and < 64 => Convert.ToString(Convert.ToInt64(value), 2),
+                >= 64 => BigIntegerToBinaryString(value),
+                _ => throw new InvalidOperationException("Value is not a valid number")
+            };
 
-                if(formatted.Length < field.BitLength)
-                {
-                    formatted = field.BitPadDir == Direction.Left
-                        ? formatted.PadLeft(field.BitLength.Value, field.PadChar ?? '0')
-                        : formatted.PadRight(field.BitLength.Value, field.PadChar ?? '0');
-                }
-
-                return formatted;
+            if (formatted.Length < field.BitLength)
+            {
+                formatted = field.BitPadDir == Direction.Left
+                    ? formatted.PadLeft(field.BitLength.Value, field.PadChar)
+                    : formatted.PadRight(field.BitLength.Value, field.PadChar);
             }
+
+            return formatted;
         }
 
         return value;
     }
 
-    static string BigIntegerToBinaryString(BigInteger x)
+    static string BigIntegerToBinaryString(string value)
     {
-        if (x.IsZero)
+        if(value.Length is 0 || string.IsNullOrEmpty(value) || value.All(v => v == '0'))
             return "0";
 
-        var srcBytes = x.ToByteArray();
-        Span<char> dstBytes = stackalloc char[(int)x.GetBitLength()];
+        var parsed = BigInteger.Parse(value);
+        var srcBytes = parsed.ToByteArray();
+        Span<char> dstBytes = stackalloc char[(int)parsed.GetBitLength()];
 
         int srcLoc = srcBytes.Length - 1;
         int dstLoc = 0;

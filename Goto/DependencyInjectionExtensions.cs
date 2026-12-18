@@ -1,6 +1,7 @@
-using DigitalLinkToolkit.Conversion;
+﻿using DigitalLinkToolkit.Conversion;
 using DigitalLinkToolkit.Conversion.Validation;
 using DigitalLinkToolkit.Translation;
+using Goto.Cli;
 using Goto.Infrastructure.Authentication;
 using Goto.Infrastructure.Results.Converters;
 using Goto.Infrastructure.Routing.Binding;
@@ -14,8 +15,8 @@ using Microsoft.AspNetCore.Mvc.Razor;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Sqids;
-using System.Threading.Channels;
 using System.Text.Json.Serialization;
+using System.Threading.Channels;
 
 namespace Goto;
 
@@ -23,16 +24,18 @@ public static class DependencyInjectionExtensions
 {
     public static WebApplicationBuilder RegisterDigitalLinkToolkit(this WebApplicationBuilder builder)
     {
-        var tdtEngineBuilder = new TdTEngineBuilder();
+        var tdtEngineBuilder = new TdtEngineBuilder();
+        var wwwroot = Path.Combine(builder.Environment.ContentRootPath, "wwwroot");
 
-        tdtEngineBuilder = Directory.GetFiles("wwwroot/DefinitionFiles", "*.json").Aggregate(tdtEngineBuilder, (builder, file) => builder.AddDefinitionFile(file));
-        tdtEngineBuilder = Directory.GetFiles("wwwroot/Tables", "*.json").Aggregate(tdtEngineBuilder, (builder, file) => builder.AddTableFile(file));
+        tdtEngineBuilder = Directory.GetFiles(Path.Combine(wwwroot, "DefinitionFiles"), "*.json").Aggregate(tdtEngineBuilder, (builder, file) => builder.AddDefinitionFile(file));
+        tdtEngineBuilder = Directory.GetFiles(Path.Combine(wwwroot, "Tables"), "*.json").Aggregate(tdtEngineBuilder, (builder, file) => builder.AddTableFile(file));
 
-        CompanyPrefix.Initialize("wwwroot/gcpprefixformatlist.xml");
-        ApplicationIdentifiers.Initialize("wwwroot/ApplicationIdentifiers.json", new() { PropertyNameCaseInsensitive = true });
+        var companyPrefixes = CompanyPrefix.Initialize(Path.Combine(wwwroot, "gcpprefixformatlist.xml"));
+        var identifiers = ApplicationIdentifiers.Initialize(Path.Combine(wwwroot, "ApplicationIdentifiers.json"), new() { PropertyNameCaseInsensitive = true });
 
         builder.Services.AddSingleton(tdtEngineBuilder.BuildEngine());
-        builder.Services.AddSingleton(ApplicationIdentifiers.Shared);
+        builder.Services.AddSingleton(identifiers);
+        builder.Services.AddSingleton(companyPrefixes);
         builder.Services.AddSingleton<DigitalLinkConverter>();
         builder.Services.AddSingleton<IdentifierConverter>();
 
@@ -79,10 +82,11 @@ public static class DependencyInjectionExtensions
             options.ViewLocationFormats.Clear();
             options.ViewLocationFormats.Add("/Infrastructure/Views/{1}/{0}" + RazorViewEngine.ViewExtension);
         });
-        builder.Services.Configure<RequestLocalizationOptions>(opt => opt.AddSupportedUICultures("en", "fr", "nl", "de", "ar", "es"));
+        builder.Services.Configure<RequestLocalizationOptions>(opt => opt.AddSupportedUICultures("en", "fr", "nl", "de", "ar", "es", "ru", "zh"));
         builder.Services.AddAuthentication("ApiKey").AddScheme<ApiKeyAuthenticationSchemeOptions, ApiKeyAuthenticationSchemeHandler>("ApiKey", opts => opts.ApiKey = builder.Configuration.GetValue<string>("ApiKey"));
         builder.Services.AddCors(opt => opt.AddDefaultPolicy(p => p.AllowAnyHeader().AllowAnyOrigin().WithMethods("GET", "HEAD", "OPTIONS")));
         builder.Services.AddLocalization();
+        builder.Services.AddScoped<ApiKeyCli>();
 
         return builder;
     }
