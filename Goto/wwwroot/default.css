@@ -132,7 +132,7 @@ dl {
     font-size: small;
     display: grid;
     grid-template-columns: 8rem auto;
-    margin: 12px 10px;
+    margin: 12px 10px 20px 10px;
     grid-auto-flow: row;
     padding: 5px 10px;
     background: var(--link-bg);
@@ -187,11 +187,15 @@ footer {
     margin-top: 25px;
     font-size: 14px;
 
+    & p {
+        margin: 5px auto;
+    }
+
     & a {
         color: var(--subtle);
     }
 
-    & a:hover {
-        color: var(--primary);
-    }
+        & a:hover {
+            color: var(--primary);
+        }
 }

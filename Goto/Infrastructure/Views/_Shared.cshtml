@@ -11,7 +11,7 @@
                 : "right";
 }
 <!DOCTYPE html>
-<html dir="@direction">
+<html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName" dir="@direction">
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -20,7 +20,7 @@
         <title>@ViewData["Title"] - Goto.it.com</title>
     </head>
     <body>
-        <div class="content">
+        <div class="content" role="main">
             @RenderBody()
         </div>
         <footer>
