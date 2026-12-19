@@ -1,5 +1,7 @@
 services:
   dl-resolver:
+    volumes:
+      - ./src/Goto/registry.db:/registry.db
     build: .
     ports:
       - "8080:8080"
