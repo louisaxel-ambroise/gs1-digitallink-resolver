@@ -6,8 +6,8 @@ This project provides a standards-compliant resolver that parses GS1 Digital Lin
 
 ## Features
 
-- Conforms to the GS1 Digital Link Resolver Specification
-- Handles uncompressed/partially compressed/fully compressed AIs
+- Conforms to the GS1 Digital Link Resolver Specification, and successfully passes the GS1 Test Suite with 100% success rate
+- Supports all known Primary Key AIs to date, and handles uncompressed/partially compressed/fully compressed AIs
 - Performs validation of GS1 AIs (Check Digit, GCP, etc.)
 
 ## Installation
@@ -17,15 +17,24 @@ The resolver can be setup in seconds by running these 4 commands:
 ```
 git clone -b main https://github.com/louisaxel-ambroise/gs1-digitallink-resolver && cd gs1-digitallink-resolver
 dotnet ef database update --configuration=release --project ./Goto/
-dotnet run --configuration=release --no-build --project ./Goto/ -- apikey create YourKey * cd6ef0036f69172f628003b89801d24d
-dotnet run --configuration=release --no-build --project ./Goto --urls=https://*:7111
+dotnet run --configuration=release --no-build --project ./Goto/ -- apikey create YourKey \* cd6ef0036f69172f628003b89801d24d
+dotnet run --configuration=release --no-build --project ./Goto --urls=http://*:5259
 ```
+
+Alternatively, build and run the resolver with Docker Compose:
+
+```sh
+git clone -b main https://github.com/louisaxel-ambroise/gs1-digitallink-resolver && cd gs1-digitallink-resolver
+docker compose up --build
+```
+
+In both cases, the resolver is available at http://localhost:5259 and a default API key is created (`cd6ef0036f69172f628003b89801d24d`).
 
 ## Live demo
 
 The resolver is deployed at the URL https://id.goto.it.com/
 
-There is an active API Key for any company prefix (*): `b3c399a0d1ff8159c409bddb1de5ff66`
+There is an active API Key for any company prefix (*): `cd6ef0036f69172f628003b89801d24d`
 
 It's free to use for testing, so don't hesitate to give it a try!
 
@@ -35,8 +44,10 @@ There is also a [Postman Workspace](https://www.postman.com/fastnt-epcis/goto-gs
 
 These are the main features of GOTO Digital Link resolver:
 - Register an anchor and setup redirections for DigitalLinks
-- Resolve a GS1 DigitalLink (compressed/uncompressed, also handles legacy compression feature)
+- Resolve a GS1 DigitalLink (compressed/uncompressed, also handles legacy compression feature).
 - Get insights for a DigitalLink: number of resolutions, result and available links
+
+The repository passes the test suite provided by GS1 with a score of 100%. You can execute the test and see the results by following [this link](https://ref.gs1.org/test-suites/resolver/?https%3A%2F%2Fid.goto.it.com%2F01%2F05414195535264).
 
 ## API overview
 

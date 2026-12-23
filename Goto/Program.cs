@@ -1,5 +1,7 @@
 ﻿using Goto;
 using Goto.Cli;
+using Goto.Services.Data;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication
     .CreateBuilder(args)
@@ -18,6 +20,8 @@ if (args.Length > 0 && args[0].Equals("apikey", StringComparison.OrdinalIgnoreCa
 }
 else
 {
+    await MigrateDatabase();
+
     app.UseCors();
     app.UseAuthorization();
     app.MapStaticAssets();
@@ -26,4 +30,11 @@ else
     app.MapControllers();
 
     app.Run();
+}
+
+async Task MigrateDatabase()
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    var context = scope.ServiceProvider.GetRequiredService<Context>();
+    await context.Database.MigrateAsync();
 }

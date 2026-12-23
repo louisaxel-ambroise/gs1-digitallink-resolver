@@ -1,0 +1,21 @@
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS base
+WORKDIR /src
+EXPOSE 8080
+
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
+WORKDIR /src
+COPY ["Goto/", "Goto/"]
+COPY ["DigitalLinkToolkit/", "DigitalLinkToolkit/"]
+COPY ["Directory.*", "."]
+
+WORKDIR "/src/Goto"
+RUN dotnet build "Goto.csproj" -c Release -o /src/build
+
+FROM build AS publish
+RUN dotnet publish "Goto.csproj" -c Release -o /src/publish
+
+FROM base AS final
+WORKDIR /src
+COPY --from=publish /src/publish .
+RUN dotnet Goto.dll apikey create TestApiKey \* cd6ef0036f69172f628003b89801d24d
+ENTRYPOINT ["dotnet", "Goto.dll", "--urls=http://[::]:5259"]
