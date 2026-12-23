@@ -18,10 +18,14 @@ if (args.Length > 0 && args[0].Equals("apikey", StringComparison.OrdinalIgnoreCa
     
     cli.Run([.. args.Skip(1)]);
 }
+else if(args.Length > 0 && args[0].Equals("migrate-database", StringComparison.OrdinalIgnoreCase))
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    var context = scope.ServiceProvider.GetRequiredService<Context>();
+    await context.Database.MigrateAsync();
+}
 else
 {
-    await MigrateDatabase();
-
     app.UseCors();
     app.UseAuthorization();
     app.MapStaticAssets();
@@ -30,11 +34,4 @@ else
     app.MapControllers();
 
     app.Run();
-}
-
-async Task MigrateDatabase()
-{
-    await using var scope = app.Services.CreateAsyncScope();
-    var context = scope.ServiceProvider.GetRequiredService<Context>();
-    await context.Database.MigrateAsync();
 }
