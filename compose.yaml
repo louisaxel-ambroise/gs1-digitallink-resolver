@@ -4,4 +4,4 @@ services:
       - ./src/Goto/registry.db:/registry.db
     build: .
     ports:
-      - "8080:8080"
+      - "5259:5259"

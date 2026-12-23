@@ -18,7 +18,7 @@ The resolver can be setup in seconds by running these 4 commands:
 git clone -b main https://github.com/louisaxel-ambroise/gs1-digitallink-resolver && cd gs1-digitallink-resolver
 dotnet ef database update --configuration=release --project ./Goto/
 dotnet run --configuration=release --no-build --project ./Goto/ -- apikey create YourKey \* cd6ef0036f69172f628003b89801d24d
-dotnet run --configuration=release --no-build --project ./Goto --urls=http://*:8080
+dotnet run --configuration=release --no-build --project ./Goto --urls=http://*:5259
 ```
 
 Alternatively, build and run the resolver with Docker Compose:
@@ -28,7 +28,7 @@ git clone -b main https://github.com/louisaxel-ambroise/gs1-digitallink-resolver
 docker compose up --build
 ```
 
-In both cases, the resolver is available at http://localhost:8080 and a default API key is created (`cd6ef0036f69172f628003b89801d24d`).
+In both cases, the resolver is available at http://localhost:5259 and a default API key is created (`cd6ef0036f69172f628003b89801d24d`).
 
 ## Live demo
 
@@ -44,8 +44,10 @@ There is also a [Postman Workspace](https://www.postman.com/fastnt-epcis/goto-gs
 
 These are the main features of GOTO Digital Link resolver:
 - Register an anchor and setup redirections for DigitalLinks
-- Resolve a GS1 DigitalLink (compressed/uncompressed, also handles legacy compression feature)
+- Resolve a GS1 DigitalLink (compressed/uncompressed, also handles legacy compression feature).
 - Get insights for a DigitalLink: number of resolutions, result and available links
+
+The repository passes the test suite provided by GS1 with a score of 100%. You can execute the test and see the results by following [this link](https://ref.gs1.org/test-suites/resolver/?https%3A%2F%2Fid.goto.it.com%2F01%2F05414195535264).
 
 ## API overview
 
