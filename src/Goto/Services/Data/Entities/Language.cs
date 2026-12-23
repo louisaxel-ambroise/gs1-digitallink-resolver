@@ -10,7 +10,7 @@ public sealed record Language
 
     public Language(string value)
     {
-        var parts = value.Split('-', StringSplitOptions.TrimEntries | StringSplitOptions.TrimEntries);
+        var parts = value.Split('-', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
 
         if (parts.Length > 2 || parts.Any(p => p.Length is < 2 or > 3 || p.Any(c => !char.IsLetterOrDigit(c))))
         {

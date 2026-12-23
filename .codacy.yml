@@ -1,0 +1,14 @@
+---
+engines:
+  duplication:
+    minTokenMatch: 100
+    exclude_paths:
+      - "tests/**"
+      - "src/Goto/Migrations/**.cs"
+exclude_paths:
+  - "tests/**"
+  - "src/Goto/Migrations/**.cs"
+  - "**/*Extensions.cs"
+  - "README.md"
+  - "Dockerfile"
+  - "compose.yaml"

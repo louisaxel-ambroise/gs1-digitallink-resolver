@@ -16,7 +16,7 @@
       <Link>%(RecursiveDir)\Tables\%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="..\srcGoto\wwwroot\gcpprefixformatlist.xml">
+    <Content Include="..\src\Goto\wwwroot\gcpprefixformatlist.xml">
       <Link>%(RecursiveDir)\%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>

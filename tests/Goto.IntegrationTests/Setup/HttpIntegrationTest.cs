@@ -4,7 +4,7 @@ namespace Goto.IntegrationTests.Setup;
 
 public abstract class HttpIntegrationTest
 {
-    internal static JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
+    internal static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
     internal ResolverApplication Application { get; private set; } = null!;
     protected HttpClient Client { get; private set; } = null!;
 

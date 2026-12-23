@@ -24,6 +24,8 @@ public sealed class DigitalLink
                 case AIType.Qualifier:
                     pathBuilder.Append(ai.Code).Append('/').Append(Uri.EscapeDataString(ai.Value)).Append('/');
                     break;
+                default:
+                    break;
             }
         }
 

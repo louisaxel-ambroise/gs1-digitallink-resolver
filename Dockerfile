@@ -17,5 +17,6 @@ RUN dotnet publish "Goto.csproj" -c Release -o /src/publish
 FROM base AS final
 WORKDIR /src
 COPY --from=publish /src/publish .
+USER goto
 RUN dotnet Goto.dll apikey create TestApiKey \* cd6ef0036f69172f628003b89801d24d
 ENTRYPOINT ["dotnet", "Goto.dll", "--urls=http://[::]:5259"]

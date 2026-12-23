@@ -177,7 +177,7 @@ public sealed class TdTEngine(List<Scheme> schemes, TableF tableF, TableK tableK
         }
         else if (option.Option.Level.Type is LevelType.Gs1_Digital_Link)
         {
-            var data = option.PreProcessedInput.IndexOf('?') > 0 ? option.PreProcessedInput.Split('?', 2).Last() : "";
+            var data = option.PreProcessedInput.IndexOf('?') >= 0 ? option.PreProcessedInput.Split('?', 2).Last() : "";
 
             foreach (var kv in data.Split('&', StringSplitOptions.RemoveEmptyEntries).Select(p => p.Split('=', 2)))
             {
@@ -277,12 +277,12 @@ public sealed class TdTEngine(List<Scheme> schemes, TableF tableF, TableK tableK
 
             if(value >> 4 <= 9 && (value & 0x0F) <= 9)
             {
-                var code = string.Concat((value >> 4).ToString("X1"), (value & 0x0F).ToString("X1"));
-                
-                if(!TryGetCodeLength(code, out var length))
+                if(!TryGetCodeLength(value.ToString("X2"), out var length))
                 {
                     return false;
                 }
+
+                var builder = new StringBuilder().Append(value.ToString("X2"));
 
                 for (var i = 2; i < length; i++)
                 {
@@ -291,14 +291,12 @@ public sealed class TdTEngine(List<Scheme> schemes, TableF tableF, TableK tableK
                     var encodedChar = bitstream.Read(4);
                     var remain = Convert.ToByte(encodedChar, 2);
 
-                    code += remain.ToString("X1");
+                    builder.Append(remain.ToString("X1"));
                 }
 
-                result.Code += code;
-
-                var aiRow = tableF.Find(code);
-
-                result.Value = TagDataStandardFunctions.Parse(aiRow, bitstream);
+                result.Code = builder.ToString();
+                result.Value = TagDataStandardFunctions.Parse(tableF.Find(result.Code), bitstream);
+                
                 return true;
             }
         }
@@ -393,11 +391,18 @@ public sealed class TdTEngine(List<Scheme> schemes, TableF tableF, TableK tableK
         throw new Exception("No matching option found");
     }
 
-    private readonly struct OptionProcessor
+    private readonly struct OptionProcessor : IEquatable<OptionProcessor>
     {
         public Option Option { get; init; }
         public string PreProcessedInput { get; init; }
         public Match Match { get; init; }
+
+        public bool Equals(OptionProcessor other)
+        {
+            return Option.Equals(other.Option)
+                && PreProcessedInput.Equals(other.PreProcessedInput) 
+                && Match.Equals(other.Match);
+        }
     }
 
     private sealed class InputValue(string value)
@@ -423,7 +428,7 @@ public sealed class TdTEngine(List<Scheme> schemes, TableF tableF, TableK tableK
 
                 if (queryStart > 0)
                 {
-                    _parts = [.. value[((_pathStart ?? -1) + 1)..queryStart].Split('/', StringSplitOptions.RemoveEmptyEntries).Union(value[(queryStart + 1)..].Split('&', '='))];
+                    _parts = [.. value[((_pathStart ?? -1) + 1)..queryStart].Split('/', StringSplitOptions.RemoveEmptyEntries).Union(value[(queryStart + 1)..].Split(['&', '='], StringSplitOptions.RemoveEmptyEntries))];
                 }
                 else
                 {

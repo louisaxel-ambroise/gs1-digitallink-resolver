@@ -18,7 +18,10 @@ public record Encodings(Func<int, Bitstream, string> Read)
         return BigInteger.Parse(stream.Current, NumberStyles.BinaryNumber).ToString().PadLeft(length, '0');
     });
 
-    public static readonly Encodings LowerAlpha = new((length, stream) =>
+    public static readonly Encodings LowerAlpha = Alpha(char.ToLower);
+    public static readonly Encodings UpperAlpha = Alpha(char.ToUpper);
+
+    public static Encodings Alpha(Func<char, char> action) => new((length, stream) =>
     {
         var chars = Enumerable.Range(1, length).Select(_ =>
         {
@@ -26,18 +29,7 @@ public record Encodings(Func<int, Bitstream, string> Read)
             return Alphabets.GetAlpha(stream.Current);
         });
 
-        return new string([.. chars.Select(char.ToLower)]);
-    });
-
-    public static readonly Encodings UpperAlpha = new((length, stream) =>
-    {
-        var chars = Enumerable.Range(1, length).Select(_ =>
-        {
-            stream.Buffer(4);
-            return Alphabets.GetAlpha(stream.Current);
-        });
-
-        return new string([.. chars.Select(char.ToUpper)]);
+        return new string([.. chars.Select(action)]);
     });
 
     public static readonly Encodings Chars = new((length, stream) =>

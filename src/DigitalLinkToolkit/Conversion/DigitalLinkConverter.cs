@@ -32,19 +32,21 @@ public sealed class DigitalLinkConverter(ApplicationIdentifiers identifiers, Com
     public DigitalLink Parse(string host, string path, string query)
     {
         var builder = new DigitalLinkBuilder(companyPrefixes, host);
+        var uriPath = path;
+        var uriQuery = query;
 
         if (path.StartsWith("eh") || path.StartsWith("ex"))
         {
             var decompressedDigitalLink = translationEngine.Decompress(path.TrimStart('/'), host);
             var decompressedUri = new Uri(decompressedDigitalLink);
 
-            path = decompressedUri.AbsolutePath;
-            query = decompressedUri.Query;
+            uriPath = decompressedUri.AbsolutePath;
+            uriQuery = decompressedUri.Query;
         }
 
-        if (TryProcessUriPath(path.Trim('/'), builder))
+        if (TryProcessUriPath(uriPath.Trim('/'), builder))
         {
-            ProcessQueryString(query, builder);
+            ProcessQueryString(uriQuery, builder);
         }
         else
         {
@@ -306,14 +308,7 @@ public sealed class DigitalLinkConverter(ApplicationIdentifiers identifiers, Com
                 if (identifiers.TryGetIdentifier(element, out var applicationIdentifier))
                 {
                     var entry = ais.Single(a => a.Key.Code == element);
-                    var remaining = entry.Value;
-
-                    foreach (var component in entry.Key.Components)
-                    {
-                        var componentValue = component.GetValue(remaining);
-                        remaining = remaining[componentValue.Length..];
-                        compressedBuffer.Append(ComponentConverter.Format(component, componentValue));
-                    }
+                    compressedBuffer = CompressIdentifier(entry, compressedBuffer);
                 }
             }
 
@@ -323,14 +318,7 @@ public sealed class DigitalLinkConverter(ApplicationIdentifiers identifiers, Com
         foreach (var entry in ais)
         {
             compressedBuffer = entry.Key.Code.Aggregate(compressedBuffer, (b, c) => b.Append(Alphabets.GetAlphaBinary(c)));
-            var remaining = entry.Value;
-
-            foreach (var component in entry.Key.Components)
-            {
-                var componentValue = component.GetValue(remaining);
-                remaining = remaining[componentValue.Length..];
-                compressedBuffer.Append(ComponentConverter.Format(component, componentValue));
-            }
+            compressedBuffer = CompressIdentifier(entry, compressedBuffer);
         }
 
         foreach (var (key, value) in queryString)
@@ -347,6 +335,20 @@ public sealed class DigitalLinkConverter(ApplicationIdentifiers identifiers, Com
         }
 
         return resultBuffer.ToString();
+    }
+
+    private static StringBuilder CompressIdentifier(KeyValue entry, StringBuilder buffer)
+    {
+        var remaining = entry.Value;
+
+        foreach (var component in entry.Key.Components)
+        {
+            var componentValue = component.GetValue(remaining);
+            remaining = remaining[componentValue.Length..];
+            buffer.Append(ComponentConverter.Format(component, componentValue));
+        }
+
+        return buffer;
     }
 
     #endregion

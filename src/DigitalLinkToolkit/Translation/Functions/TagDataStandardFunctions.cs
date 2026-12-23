@@ -234,14 +234,14 @@ public class TagDataStandardFunctions
     private static string ParseVariableFormatDateOrDateRange(Bitstream binaryInput)
     {
         var repetitions = Convert.ToInt32(binaryInput.Read(1), 2);
-        var result = "";
+        var result = new StringBuilder();
 
         for (var i = 0; i <= repetitions; i++)
         {
-            result += ParseDateComponent([7, 4, 5], binaryInput);
+            result.Append(ParseDateComponent([7, 4, 5], binaryInput));
         }
 
-        return result;
+        return result.ToString();
     }
 
     private static string Parse6DigitDateYYMMDD(Bitstream binaryInput)
@@ -262,7 +262,7 @@ public class TagDataStandardFunctions
     private static string ParseDelimitedOrTerminatedNumeric(RowComponent component, Bitstream binaryInput)
     {
         var terminated = false;
-        var result = "";
+        var result = new StringBuilder();
 
         while (!terminated)
         {
@@ -274,16 +274,16 @@ public class TagDataStandardFunctions
                     terminated = true;
                     break;
                 case "1110":
-                    result += ParseVariableLengthAlphanumeric(component, binaryInput);
+                    result.Append(ParseVariableLengthAlphanumeric(component, binaryInput));
                     terminated = true;
                     break;
                 default:
-                    result += Convert.ToInt32(value, 10).ToString();
+                    result.Append(Convert.ToInt32(value, 10));
                     break;
             }
         }
      
-        return result;
+        return result.ToString();
     }
 
     private static string ParseFixedBitLengthNumeric(RowComponent row, Bitstream binaryInput)
