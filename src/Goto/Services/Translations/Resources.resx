@@ -1,0 +1,402 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Dark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="Details of the error" xml:space="preserve">
+    <value>Details of the error</value>
+  </data>
+  <data name="DuplicateAI" xml:space="preserve">
+    <value>There is a duplicate AI value</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="gs1:activityIdeas" xml:space="preserve">
+    <value>Activity Ideas</value>
+  </data>
+  <data name="gs1:allergenInfo" xml:space="preserve">
+    <value>Allergen information</value>
+  </data>
+  <data name="gs1:appDownload" xml:space="preserve">
+    <value>App download</value>
+  </data>
+  <data name="gs1:backgroundInfo" xml:space="preserve">
+    <value>Background Information</value>
+  </data>
+  <data name="gs1:brandHomepageClinical" xml:space="preserve">
+    <value>Brand Information (professionals)</value>
+  </data>
+  <data name="gs1:brandHomepagePatient" xml:space="preserve">
+    <value>Brand Information (patients)</value>
+  </data>
+  <data name="gs1:careersInfo" xml:space="preserve">
+    <value>Careers Information</value>
+  </data>
+  <data name="gs1:certificationInfo" xml:space="preserve">
+    <value>Certification Information</value>
+  </data>
+  <data name="gs1:consumerHandlingStorageInfo" xml:space="preserve">
+    <value>Consumer Handling/Storage Info</value>
+  </data>
+  <data name="gs1:defaultLink" xml:space="preserve">
+    <value>Default Link</value>
+  </data>
+  <data name="gs1:defaultLinkMulti" xml:space="preserve">
+    <value>Default Links</value>
+  </data>
+  <data name="gs1:dpp" xml:space="preserve">
+    <value>Digital Passport Product</value>
+  </data>
+  <data name="gs1:eifu" xml:space="preserve">
+    <value>Electronic Instructions For Use</value>
+  </data>
+  <data name="gs1:epcis" xml:space="preserve">
+    <value>EPCIS</value>
+  </data>
+  <data name="gs1:epil" xml:space="preserve">
+    <value>Electronic Patient Information Leaflet</value>
+  </data>
+  <data name="gs1:eventsInfo" xml:space="preserve">
+    <value>Events information</value>
+  </data>
+  <data name="gs1:faqs" xml:space="preserve">
+    <value>Frequently Asked Questions</value>
+  </data>
+  <data name="gs1:handledBy" xml:space="preserve">
+    <value>Handled by</value>
+  </data>
+  <data name="gs1:hasRetailers" xml:space="preserve">
+    <value>Has Retailers</value>
+  </data>
+  <data name="gs1:homepage" xml:space="preserve">
+    <value>Organisation Information Page</value>
+  </data>
+  <data name="gs1:ingredientsInfo" xml:space="preserve">
+    <value>Ingredients information</value>
+  </data>
+  <data name="gs1:instructions" xml:space="preserve">
+    <value>Instructions</value>
+  </data>
+  <data name="gs1:jws" xml:space="preserve">
+    <value>JSON Web Signature</value>
+  </data>
+  <data name="gs1:leaveReview" xml:space="preserve">
+    <value>Leave a review</value>
+  </data>
+  <data name="gs1:locationInfo" xml:space="preserve">
+    <value>Location information</value>
+  </data>
+  <data name="gs1:logisticsInfo" xml:space="preserve">
+    <value>Logistics information</value>
+  </data>
+  <data name="gs1:loyaltyProgram" xml:space="preserve">
+    <value>Loyalty program</value>
+  </data>
+  <data name="gs1:masterData" xml:space="preserve">
+    <value>Master data</value>
+  </data>
+  <data name="gs1:menuInfo" xml:space="preserve">
+    <value>Menu information</value>
+  </data>
+  <data name="gs1:nutritionalInfo" xml:space="preserve">
+    <value>Nutritional Information</value>
+  </data>
+  <data name="gs1:openingHoursInfo" xml:space="preserve">
+    <value>Opening hours information</value>
+  </data>
+  <data name="gs1:paymentLink" xml:space="preserve">
+    <value>Make Payment</value>
+  </data>
+  <data name="gs1:pip" xml:space="preserve">
+    <value>Product Information</value>
+  </data>
+  <data name="gs1:productSustainabilityInfo" xml:space="preserve">
+    <value>Sustainability and recycling</value>
+  </data>
+  <data name="gs1:promotion" xml:space="preserve">
+    <value>Promotion</value>
+  </data>
+  <data name="gs1:purchaseSuppliesOrAccessories" xml:space="preserve">
+    <value>Purchase supplies or accessories</value>
+  </data>
+  <data name="gs1:quickStartGuide" xml:space="preserve">
+    <value>Quick start guide</value>
+  </data>
+  <data name="gs1:recallStatus" xml:space="preserve">
+    <value>Recall status</value>
+  </data>
+  <data name="gs1:recipeInfo" xml:space="preserve">
+    <value>Recipe website</value>
+  </data>
+  <data name="gs1:registerProduct" xml:space="preserve">
+    <value>Register purchase</value>
+  </data>
+  <data name="gs1:registryEntry" xml:space="preserve">
+    <value>Entry in a register</value>
+  </data>
+  <data name="gs1:relatedImage" xml:space="preserve">
+    <value>Related image</value>
+  </data>
+  <data name="gs1:relatedVideo" xml:space="preserve">
+    <value>Related  video</value>
+  </data>
+  <data name="gs1:reportFound" xml:space="preserve">
+    <value>Report found</value>
+  </data>
+  <data name="gs1:review" xml:space="preserve">
+    <value>Reviews</value>
+  </data>
+  <data name="gs1:safetyInfo" xml:space="preserve">
+    <value>Safety information</value>
+  </data>
+  <data name="gs1:scheduleTime" xml:space="preserve">
+    <value>Scheduling/Reservation</value>
+  </data>
+  <data name="gs1:serviceInfo" xml:space="preserve">
+    <value>Service information</value>
+  </data>
+  <data name="gs1:smartLabel" xml:space="preserve">
+    <value>SmartLabel</value>
+  </data>
+  <data name="gs1:smpc" xml:space="preserve">
+    <value>Summary Product Characteristics</value>
+  </data>
+  <data name="gs1:socialMedia" xml:space="preserve">
+    <value>Social media</value>
+  </data>
+  <data name="gs1:statisticInfo" xml:space="preserve">
+    <value>Statistics</value>
+  </data>
+  <data name="gs1:subscribe" xml:space="preserve">
+    <value>Subscribe</value>
+  </data>
+  <data name="gs1:support" xml:space="preserve">
+    <value>Support</value>
+  </data>
+  <data name="gs1:sustainabilityInfo" xml:space="preserve">
+    <value>Sustainability and recycling</value>
+  </data>
+  <data name="gs1:traceability" xml:space="preserve">
+    <value>Traceability information</value>
+  </data>
+  <data name="gs1:tutorial" xml:space="preserve">
+    <value>Tutorial</value>
+  </data>
+  <data name="gs1:userAgreement" xml:space="preserve">
+    <value>Sign waiver/agreement/document</value>
+  </data>
+  <data name="gs1:verificationService" xml:space="preserve">
+    <value>Verification Service</value>
+  </data>
+  <data name="gs1:whatsInTheBox" xml:space="preserve">
+    <value>What's in the box?</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="InternalError" xml:space="preserve">
+    <value>Internal Error</value>
+  </data>
+  <data name="InvalidAIValue" xml:space="preserve">
+    <value>Value does not match the AI pattern</value>
+  </data>
+  <data name="InvalidCheckDigit" xml:space="preserve">
+    <value>The check digit is invalid</value>
+  </data>
+  <data name="InvalidCompanyPrefix" xml:space="preserve">
+    <value>The company prefix is invalid</value>
+  </data>
+  <data name="InvalidInput" xml:space="preserve">
+    <value>The provided digital link is invalid</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Languages" xml:space="preserve">
+    <value>Languages</value>
+  </data>
+  <data name="Light" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="Link" xml:space="preserve">
+    <value>Link</value>
+  </data>
+  <data name="Links for Anchor" xml:space="preserve">
+    <value>Links for Anchor</value>
+  </data>
+  <data name="Linkset" xml:space="preserve">
+    <value>Linkset</value>
+  </data>
+  <data name="Linkset for this resource" xml:space="preserve">
+    <value>Linkset for this resource</value>
+  </data>
+  <data name="Media Type" xml:space="preserve">
+    <value>Media Type</value>
+  </data>
+  <data name="Multiple choices available" xml:space="preserve">
+    <value>Multiple choices available</value>
+  </data>
+  <data name="Multiple links are available for this resource" xml:space="preserve">
+    <value>Multiple links are available for this resource</value>
+  </data>
+  <data name="No description provided" xml:space="preserve">
+    <value>No description provided</value>
+  </data>
+  <data name="No links configured for this resource" xml:space="preserve">
+    <value>No links configured for this resource</value>
+  </data>
+  <data name="NoCompanyPrefix" xml:space="preserve">
+    <value>No component contains a GCP value</value>
+  </data>
+  <data name="Not Found" xml:space="preserve">
+    <value>Not Found</value>
+  </data>
+  <data name="The provided digital link is invalid" xml:space="preserve">
+    <value>The provided digital link is invalid</value>
+  </data>
+  <data name="The request specified an invalid DigitalLink" xml:space="preserve">
+    <value>The request specified an invalid DigitalLink</value>
+  </data>
+  <data name="Theme:" xml:space="preserve">
+    <value>Theme:</value>
+  </data>
+  <data name="There is no entry configured for the specified request" xml:space="preserve">
+    <value>There is no entry configured for the specified request</value>
+  </data>
+  <data name="This request should not be retried." xml:space="preserve">
+    <value>This request should not be retried.</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="Unable to process the request" xml:space="preserve">
+    <value>Unable to process the request</value>
+  </data>
+  <data name="UnknownAI" xml:space="preserve">
+    <value>There is an unknown AI</value>
+  </data>
+  <data name="Welcome" xml:space="preserve">
+    <value>Welcome</value>
+  </data>
+  <data name="Your GOTO resolver is up and running!" xml:space="preserve">
+    <value>Your GOTO resolver is up and running!</value>
+  </data>
+</root>

@@ -4,7 +4,7 @@
     <PackageReference Include="AngleSharp" />
     <PackageReference Include="MSTest" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
-    <ProjectReference Include="..\Goto\Goto.csproj" />
+    <ProjectReference Include="..\..\src\Goto\Goto.csproj" />
   </ItemGroup>
 
   <ItemGroup>

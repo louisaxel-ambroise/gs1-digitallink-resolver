@@ -8,19 +8,19 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Content Include="..\Goto\wwwroot\DefinitionFiles\**">
+    <Content Include="..\src\Goto\wwwroot\DefinitionFiles\**">
       <Link>%(RecursiveDir)\DefinitionFiles\%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="..\Goto\wwwroot\Tables\**">
+    <Content Include="..\src\Goto\wwwroot\Tables\**">
       <Link>%(RecursiveDir)\Tables\%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="..\Goto\wwwroot\gcpprefixformatlist.xml">
+    <Content Include="..\srcGoto\wwwroot\gcpprefixformatlist.xml">
       <Link>%(RecursiveDir)\%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="..\Goto\wwwroot\ApplicationIdentifiers.json">
+    <Content Include="..\src\Goto\wwwroot\ApplicationIdentifiers.json">
       <Link>%(RecursiveDir)\%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
@@ -31,7 +31,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\DigitalLinkToolkit\DigitalLinkToolkit.csproj" />
+    <ProjectReference Include="..\src\DigitalLinkToolkit\DigitalLinkToolkit.csproj" />
   </ItemGroup>
 
 </Project>

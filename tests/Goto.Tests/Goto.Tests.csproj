@@ -2,7 +2,7 @@
 
   <ItemGroup>
     <PackageReference Include="MSTest" />
-    <ProjectReference Include="..\Goto\Goto.csproj" />
+    <ProjectReference Include="..\..\src\Goto\Goto.csproj" />
   </ItemGroup>
 
   <ItemGroup>

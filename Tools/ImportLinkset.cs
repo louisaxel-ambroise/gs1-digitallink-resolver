@@ -1,4 +1,4 @@
-#:project ../DigitalLinkToolkit/DigitalLinkToolkit.csproj
+#:project ../src/DigitalLinkToolkit/DigitalLinkToolkit.csproj
 #:property TargetFramework=net11.0
 #:property PublishAot=false
 
@@ -85,8 +85,8 @@ static async Task ProcessAnchorAsync(string gotoResolverUrl, string apiKey, Json
     }
 }
 
-var companyPrefixes = CompanyPrefix.Initialize("../Goto/wwwroot/gcpprefixformatlist.xml");
-var applicationIdentifiers = ApplicationIdentifiers.Initialize("../Goto/wwwroot/ApplicationIdentifiers.json", new() { PropertyNameCaseInsensitive = true });
+var companyPrefixes = CompanyPrefix.Initialize("../src/Goto/wwwroot/gcpprefixformatlist.xml");
+var applicationIdentifiers = ApplicationIdentifiers.Initialize("../src/Goto/wwwroot/ApplicationIdentifiers.json", new() { PropertyNameCaseInsensitive = true });
 
 if(args.Length < 3)
 {

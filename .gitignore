@@ -21,6 +21,7 @@ obj
 #Sqlite files
 *.db
 *.db-*
+/secrets/
 
 #publish profiles
 *.[Pp]ublish.xml
