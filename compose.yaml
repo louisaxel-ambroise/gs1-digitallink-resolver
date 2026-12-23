@@ -1,7 +1,7 @@
 services:
   dl-resolver:
     volumes:
-      - ./src/Goto/registry.db:/registry.db
+      - ./Goto/registry.db:/src/registry.db
     build: .
     ports:
       - "5259:5259"
