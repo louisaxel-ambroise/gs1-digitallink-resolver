@@ -10,6 +10,8 @@ obj
 
 # Test files
 *.opencover.xml
+coverage.cobertura.xml
+/TestResults/*
 
 # Terraform files
 *.tfvars
@@ -21,6 +23,7 @@ obj
 #Sqlite files
 *.db
 *.db-*
+/secrets/
 
 #publish profiles
 *.[Pp]ublish.xml

@@ -1,10 +1,10 @@
 name: .NET
 
+permissions: read-all   
+
 on:
   push:
-    branches: [ main ]
   pull_request:
-    branches: [ main ]
 
 jobs:
   build:
@@ -25,5 +25,19 @@ jobs:
       run: dotnet build -c Debug --no-restore
 
     - name: Test
-      run: dotnet test --no-build --verbosity normal -c Debug
+      run: dotnet test --no-build --verbosity normal -c Debug --collect:"XPlat Code Coverage"
       
+    - name: Upload Coverage
+      if: ${{ github.event.repository.fork == false && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) }}
+      shell: bash
+      run: |
+        shopt -s globstar nullglob
+        files=(**/coverage.cobertura.xml)
+        ((${#files[@]})) || { echo "No coverage reports found" >&2; exit 1; }
+
+        args=()
+        for file in "${files[@]}"; do args+=(-r "$file"); done
+        
+        bash <(curl -fsSL https://coverage.codacy.com/get.sh) report "${args[@]}"
+      env:
+          CODACY_PROJECT_TOKEN: ${{ secrets.CODACY_PROJECT_TOKEN }}

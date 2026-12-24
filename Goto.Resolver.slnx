@@ -1,9 +1,9 @@
 <Solution>
   <Folder Name="/HTTP Requests/">
-    <File Path="Doc/http-client.env.json" />
-    <File Path="Doc/insights.http" />
-    <File Path="Doc/registration.http" />
-    <File Path="Doc/resolution.http" />
+    <File Path="doc/http-client.env.json" />
+    <File Path="doc/insights.http" />
+    <File Path="doc/registration.http" />
+    <File Path="doc/resolution.http" />
   </Folder>
   <Folder Name="/Solution Items/">
     <File Path=".editorconfig" />
@@ -11,10 +11,10 @@
     <File Path="Directory.Build.props" />
     <File Path="Directory.Packages.props" />
   </Folder>
-  <Project Path="Benchmarks/Benchmarks.csproj" Id="7ecca4c7-54dc-40e4-bfe9-e3243c8bb43b" />
-  <Project Path="DigitalLinkToolkit.Tests/DigitalLinkToolkit.Tests.csproj" Id="469228ba-8adf-4e43-bb95-0397841f6e9b" />
-  <Project Path="DigitalLinkToolkit/DigitalLinkToolkit.csproj" />
-  <Project Path="Goto.IntegrationTests/Goto.IntegrationTests.csproj" />
-  <Project Path="Goto.Tests/Goto.Tests.csproj" />
-  <Project Path="Goto/Goto.csproj" />
+  <Project Path="benchmarks/Benchmarks.csproj" Id="7ecca4c7-54dc-40e4-bfe9-e3243c8bb43b" />
+  <Project Path="tests/DigitalLinkToolkit.Tests/DigitalLinkToolkit.Tests.csproj" Id="469228ba-8adf-4e43-bb95-0397841f6e9b" />
+  <Project Path="tests/Goto.IntegrationTests/Goto.IntegrationTests.csproj" />
+  <Project Path="tests/Goto.Tests/Goto.Tests.csproj" />
+  <Project Path="src/DigitalLinkToolkit/DigitalLinkToolkit.csproj" />
+  <Project Path="src/Goto/Goto.csproj" />
 </Solution>
