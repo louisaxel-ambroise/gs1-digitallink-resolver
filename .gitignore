@@ -10,6 +10,8 @@ obj
 
 # Test files
 *.opencover.xml
+coverage.cobertura.xml
+/TestResults/*
 
 # Terraform files
 *.tfvars

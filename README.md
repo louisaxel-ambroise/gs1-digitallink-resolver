@@ -16,9 +16,9 @@ The resolver can be setup in seconds by running these 4 commands:
 
 ```
 git clone -b main https://github.com/louisaxel-ambroise/gs1-digitallink-resolver && cd gs1-digitallink-resolver
-dotnet ef database update --configuration=release --project ./Goto/
-dotnet run --configuration=release --no-build --project ./Goto/ -- apikey create YourKey \* cd6ef0036f69172f628003b89801d24d
-dotnet run --configuration=release --no-build --project ./Goto --urls=http://*:5259
+dotnet ef database update --configuration=release --project ./src/Goto/
+dotnet run --configuration=release --no-build --project ./src/Goto/ -- apikey create YourKey \* cd6ef0036f69172f628003b89801d24d
+dotnet run --configuration=release --no-build --project ./src/Goto --urls=http://*:5259
 ```
 
 Alternatively, build and run the resolver with Docker Compose:

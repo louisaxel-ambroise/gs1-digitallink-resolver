@@ -1,13 +1,10 @@
 name: .NET
 
-permissions:
-  contents: read
+permissions: read-all
 
 on:
   push:
-    branches: [ main ]
   pull_request:
-    branches: [ main ]
 
 jobs:
   build:
@@ -28,5 +25,13 @@ jobs:
       run: dotnet build -c Debug --no-restore
 
     - name: Test
-      run: dotnet test --no-build --verbosity normal -c Debug
+      run: dotnet test --no-build --verbosity normal -c Debug --collect:"XPlat Code Coverage"
       
+    - name: Move Coverage files
+      run: mv tests/Goto.Tests/TestResults/*/coverage.cobertura.xml tests/Goto.Tests/; mv tests/Goto.IntegrationTests/TestResults/*/coverage.cobertura.xml tests/Goto.IntegrationTests/; mv tests/DigitalLinkToolkit.Tests/TestResults/*/coverage.cobertura.xml tests/DigitalLinkToolkit.Tests/
+      
+    - name: Upload Coverage
+      if: ${{ github.event.repository.fork == false && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) }}
+      run: bash <(curl -Ls https://coverage.codacy.com/get.sh) report -r tests/Goto.Tests/coverage.cobertura.xml -r tests/Goto.IntegrationTests/coverage.cobertura.xml -r tests/DigitalLinkToolkit.Tests/coverage.cobertura.xml
+      env:
+          CODACY_PROJECT_TOKEN: ${{ secrets.CODACY_PROJECT_TOKEN }}
