@@ -38,6 +38,6 @@ jobs:
         args=()
         for file in "${files[@]}"; do args+=(-r "$file"); done
         
-        (curl -fsSL https://coverage.codacy.com/get.sh) report "${args[@]}"
+        bash <(curl -fsSL https://coverage.codacy.com/get.sh) report "${args[@]}"
       env:
           CODACY_PROJECT_TOKEN: ${{ secrets.CODACY_PROJECT_TOKEN }}
