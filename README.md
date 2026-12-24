@@ -1,5 +1,10 @@
 # GOTO - GS1 Digital Link Resolver API
 
+[![Last Commit (develop)](https://img.shields.io/github/last-commit/louisaxel-ambroise/gs1-digitallink-resolver/main.svg?logo=github)](https://github.com/louisaxel-ambroise/gs1-digitallink-resolver/commits/main)
+[![Codacy Badge](https://app.codacy.com/project/badge/Grade/4d3c1d7285054e2e91477d88414f74d1)](https://app.codacy.com/gh/louisaxel-ambroise/gs1-digitallink-resolver/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
+[![Codacy Badge](https://app.codacy.com/project/badge/Coverage/4d3c1d7285054e2e91477d88414f74d1)](https://app.codacy.com/gh/louisaxel-ambroise/gs1-digitallink-resolver/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_coverage)
+[![.NET](https://github.com/louisaxel-ambroise/gs1-digitallink-resolver/actions/workflows/dotnet.yml/badge.svg)](https://github.com/louisaxel-ambroise/gs1-digitallink-resolver/actions/workflows/dotnet.yml)
+
 Goto is an HTTP API that conforms to the GS1 Digital Link Resolver Specification, enabling resolution of GS1 Digital Links into context-specific resources such as product information, traceability data and digital experiences.
 
 This project provides a standards-compliant resolver that parses GS1 Digital Links, applies resolution rules, and returns appropriate responses based on client context, link type, and configuration.
