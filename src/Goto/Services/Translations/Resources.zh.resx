@@ -309,9 +309,6 @@
   <data name="gs1:whatsInTheBox" xml:space="preserve">
     <value>包装内含物</value>
   </data>
-  <data name="Home" xml:space="preserve">
-    <value>首页</value>
-  </data>
   <data name="InternalError" xml:space="preserve">
     <value>内部错误</value>
   </data>
@@ -345,11 +342,17 @@
   <data name="Linkset" xml:space="preserve">
     <value>链接集</value>
   </data>
+  <data name="Linkset for the resource(s) {0}" xml:space="preserve">
+    <value>资源 {0} 的链接集</value>
+  </data>
   <data name="Linkset for this resource" xml:space="preserve">
     <value>此资源的链接集</value>
   </data>
   <data name="Media Type" xml:space="preserve">
     <value>媒体类型</value>
+  </data>
+  <data name="Metadata and capabilities of the current GOTO digital link resolver instance." xml:space="preserve">
+    <value>当前 GOTO 数字链接解析器实例的元数据和功能。</value>
   </data>
   <data name="Multiple choices available" xml:space="preserve">
     <value>有多个选项可供选择</value>
@@ -368,6 +371,12 @@
   </data>
   <data name="Not Found" xml:space="preserve">
     <value>未找到</value>
+  </data>
+  <data name="Page displayed because an error occurred when processing the digital link request." xml:space="preserve">
+    <value>由于处理数字链接请求时发生错误，因此显示此页面。</value>
+  </data>
+  <data name="Standard page displayed by default at the root endpoint of the GOTO resolver." xml:space="preserve">
+    <value>GOTO 解析器的根端点默认显示的标准页面。</value>
   </data>
   <data name="The provided digital link is invalid" xml:space="preserve">
     <value>提供的数字链接无效</value>

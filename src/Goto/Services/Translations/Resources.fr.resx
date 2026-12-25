@@ -309,9 +309,6 @@
   <data name="gs1:whatsInTheBox" xml:space="preserve">
     <value>Que contient la boîte ?</value>
   </data>
-  <data name="Home" xml:space="preserve">
-    <value>Accueil</value>
-  </data>
   <data name="InternalError" xml:space="preserve">
     <value>Erreur interne</value>
   </data>
@@ -345,11 +342,18 @@
   <data name="Linkset" xml:space="preserve">
     <value>Ensemble de liens</value>
   </data>
+  <data name="Linkset for the resource(s) {0}" xml:space="preserve">
+    <value>Ensemble de liens pour la ou les ressources {0}</value>
+  </data>
   <data name="Linkset for this resource" xml:space="preserve">
     <value>Ensemble de liens pour cette resource</value>
   </data>
   <data name="Media Type" xml:space="preserve">
     <value>Type de média</value>
+  </data>
+  <data name="Metadata and capabilities of the current GOTO digital link resolver instance." xml:space="preserve">
+    <value>Métadonnées et fonctionnalités de l'instance actuelle du résolveur de liens numériques GOTO.
+</value>
   </data>
   <data name="Multiple choices available" xml:space="preserve">
     <value>Plusieurs choix disponible</value>
@@ -368,6 +372,12 @@
   </data>
   <data name="Not Found" xml:space="preserve">
     <value>Introuvable</value>
+  </data>
+  <data name="Page displayed because an error occurred when processing the digital link request." xml:space="preserve">
+    <value>Cette page s'affiche car une erreur s'est produite lors du traitement de la demande de lien numérique.</value>
+  </data>
+  <data name="Standard page displayed by default at the root endpoint of the GOTO resolver." xml:space="preserve">
+    <value>Page standard affichée par défaut à la racine du résolveur GOTO.</value>
   </data>
   <data name="The provided digital link is invalid" xml:space="preserve">
     <value>Le DigitalLink fourni est invalide</value>

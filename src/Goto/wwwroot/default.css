@@ -97,10 +97,7 @@ body {
 a {
     color: var(--primary);
     text-decoration: none;
-    text-overflow: ellipsis;
     font-weight: 500;
-    white-space: nowrap;
-    overflow: hidden;
 }
 
     a:hover {
@@ -179,20 +176,24 @@ dt:after {
 
 dt, dd {
     margin: 3px 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
 }
 
 footer {
-    color: var(--subtle);
+    color: var(--text);
+    opacity: .9;
     text-align: center;
     margin-top: 25px;
     font-size: 14px;
 
     & p {
-        margin: 5px auto;
+        margin: 10px auto;
     }
 
     & a {
-        color: var(--subtle);
+        color: var(--text);
     }
 
         & a:hover {

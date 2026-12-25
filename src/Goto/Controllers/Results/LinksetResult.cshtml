@@ -5,6 +5,7 @@
 @{
     Layout = "_Shared";
     ViewData["Title"] = Localizer["Linkset"];
+    ViewData["Description"] = string.Format(Localizer["Linkset for the resource(s) {0}"], string.Join(',', Model.Anchors.Select(a => a.Anchor)));
 }
 
 <h1>@Localizer["Linkset for this resource"]</h1>
