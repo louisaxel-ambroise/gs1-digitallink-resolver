@@ -20,9 +20,6 @@ jobs:
 
     - name: Restore dependencies
       run: dotnet restore
-        
-    - name: Run npm CI
-      run: npm ci --prefix .\src\Goto
 
     - name: Build
       run: dotnet build -c Debug --no-restore
