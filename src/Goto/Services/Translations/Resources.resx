@@ -309,9 +309,6 @@
   <data name="gs1:whatsInTheBox" xml:space="preserve">
     <value>What's in the box?</value>
   </data>
-  <data name="Home" xml:space="preserve">
-    <value>Home</value>
-  </data>
   <data name="InternalError" xml:space="preserve">
     <value>Internal Error</value>
   </data>
@@ -345,11 +342,17 @@
   <data name="Linkset" xml:space="preserve">
     <value>Linkset</value>
   </data>
+  <data name="Linkset for the resource(s) {0}" xml:space="preserve">
+    <value>Linkset for the resource(s) {0}</value>
+  </data>
   <data name="Linkset for this resource" xml:space="preserve">
     <value>Linkset for this resource</value>
   </data>
   <data name="Media Type" xml:space="preserve">
     <value>Media Type</value>
+  </data>
+  <data name="Metadata and capabilities of the current GOTO digital link resolver instance." xml:space="preserve">
+    <value>Metadata and capabilities of the current GOTO digital link resolver instance.</value>
   </data>
   <data name="Multiple choices available" xml:space="preserve">
     <value>Multiple choices available</value>
@@ -368,6 +371,12 @@
   </data>
   <data name="Not Found" xml:space="preserve">
     <value>Not Found</value>
+  </data>
+  <data name="Page displayed because an error occurred when processing the digital link request." xml:space="preserve">
+    <value>Page displayed because an error occurred when processing the digital link request.</value>
+  </data>
+  <data name="Standard page displayed by default at the root endpoint of the GOTO resolver." xml:space="preserve">
+    <value>Standard page displayed by default at the root endpoint of the GOTO resolver.</value>
   </data>
   <data name="The provided digital link is invalid" xml:space="preserve">
     <value>The provided digital link is invalid</value>

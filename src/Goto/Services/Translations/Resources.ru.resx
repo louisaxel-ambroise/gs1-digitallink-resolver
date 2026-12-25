@@ -309,9 +309,6 @@
   <data name="gs1:whatsInTheBox" xml:space="preserve">
     <value>Що входить до комплекту?</value>
   </data>
-  <data name="Home" xml:space="preserve">
-    <value>Головна</value>
-  </data>
   <data name="InternalError" xml:space="preserve">
     <value>Внутрішня помилка</value>
   </data>
@@ -345,11 +342,17 @@
   <data name="Linkset" xml:space="preserve">
     <value>Набір посилань</value>
   </data>
+  <data name="Linkset for the resource(s) {0}" xml:space="preserve">
+    <value>Набор ссылок для ресурса (ресурсов) {0}</value>
+  </data>
   <data name="Linkset for this resource" xml:space="preserve">
     <value>Набір посилань для цього ресурсу</value>
   </data>
   <data name="Media Type" xml:space="preserve">
     <value>Тип медіа</value>
+  </data>
+  <data name="Metadata and capabilities of the current GOTO digital link resolver instance." xml:space="preserve">
+    <value>Метаданные и возможности текущего экземпляра цифрового резолвера ссылок GOTO.</value>
   </data>
   <data name="Multiple choices available" xml:space="preserve">
     <value>Доступні кілька варіантів</value>
@@ -368,6 +371,12 @@
   </data>
   <data name="Not Found" xml:space="preserve">
     <value>Не знайдено</value>
+  </data>
+  <data name="Page displayed because an error occurred when processing the digital link request." xml:space="preserve">
+    <value>Эта страница отображается в связи с возникновением ошибки при обработке запроса на цифровую ссылку.</value>
+  </data>
+  <data name="Standard page displayed by default at the root endpoint of the GOTO resolver." xml:space="preserve">
+    <value>Стандартная страница, отображаемая по умолчанию на корневой конечной точке резолвера GOTO.</value>
   </data>
   <data name="The provided digital link is invalid" xml:space="preserve">
     <value>Надане цифрове посилання є недійсним</value>

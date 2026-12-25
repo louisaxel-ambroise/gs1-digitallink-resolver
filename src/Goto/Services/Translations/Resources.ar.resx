@@ -309,9 +309,6 @@
   <data name="gs1:whatsInTheBox" xml:space="preserve">
     <value>ماذا تحتوي العلبة؟</value>
   </data>
-  <data name="Home" xml:space="preserve">
-    <value>الصفحة الرئيسية</value>
-  </data>
   <data name="InternalError" xml:space="preserve">
     <value>خطأ داخلي</value>
   </data>
@@ -345,11 +342,18 @@
   <data name="Linkset" xml:space="preserve">
     <value>مجموعة الروابط</value>
   </data>
+  <data name="Linkset for the resource(s) {0}" xml:space="preserve">
+    <value>مجموعة الروابط الخاصة بالمورد (الموارد) {0}</value>
+  </data>
   <data name="Linkset for this resource" xml:space="preserve">
     <value>مجموعة الروابط لهذا المورد</value>
   </data>
   <data name="Media Type" xml:space="preserve">
     <value>نوع الوسائط</value>
+  </data>
+  <data name="Metadata and capabilities of the current GOTO digital link resolver instance." xml:space="preserve">
+    <value>البيانات الوصفية وإمكانيات المثيل الحالي لمحلل الروابط الرقمية GOTO.
+</value>
   </data>
   <data name="Multiple choices available" xml:space="preserve">
     <value>تتوفر خيارات متعددة</value>
@@ -368,6 +372,12 @@
   </data>
   <data name="Not Found" xml:space="preserve">
     <value>غير موجود</value>
+  </data>
+  <data name="Page displayed because an error occurred when processing the digital link request." xml:space="preserve">
+    <value>يتم عرض هذه الصفحة بسبب حدوث خطأ أثناء معالجة طلب الرابط الرقمي.</value>
+  </data>
+  <data name="Standard page displayed by default at the root endpoint of the GOTO resolver." xml:space="preserve">
+    <value>صفحة قياسية تُعرض افتراضيًّا عند نقطة النهاية الجذرية لمُحلِّل GOTO.</value>
   </data>
   <data name="The provided digital link is invalid" xml:space="preserve">
     <value>الرابط الرقمي المقدم غير صالح</value>

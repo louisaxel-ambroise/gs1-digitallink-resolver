@@ -182,17 +182,18 @@ dt, dd {
 }
 
 footer {
-    color: var(--subtle);
+    color: var(--text);
+    opacity: .9;
     text-align: center;
     margin-top: 25px;
     font-size: 14px;
 
     & p {
-        margin: 5px auto;
+        margin: 10px auto;
     }
 
     & a {
-        color: var(--subtle);
+        color: var(--text);
     }
 
         & a:hover {
