@@ -25,5 +25,8 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
-	
+
+  <Target Name="MinifyFiles" BeforeTargets="Build">
+    <Exec Command="npm run build" />
+  </Target>
 </Project>
