@@ -1,0 +1,16 @@
+{
+  "name": "goto",
+  "version": "1.0.0",
+  "description": "NPM file for GOTO digital link resolver - used to minify CSS/JS files",
+  "scripts": {
+	  "build": "npm run build:css && npm run build:js",
+      "build:css": "esbuild src/Goto/wwwroot/default.css --minify --outfile=src/Goto/wwwroot/default.min.css",
+      "build:js": "esbuild src/Goto/wwwroot/script.js --minify --outfile=src/Goto/wwwroot/script.min.js"
+  },
+  "keywords": [],
+  "author": "Louis-Axel Ambroise",
+  "license": "ISC",
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
